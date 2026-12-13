@@ -34,7 +34,10 @@ jobs:
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
         with:
-          images: ghcr.io/${{ github.repository }}
+          # Image name is pinned rather than derived from github.repository:
+          # the repository is RSS-Finder (uppercase, rejected by Docker) and
+          # production pulls ghcr.io/ashcoft/pol, so keep the existing package.
+          images: ghcr.io/ashcoft/pol
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=sha,format=short
