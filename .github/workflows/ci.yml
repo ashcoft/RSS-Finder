@@ -70,7 +70,10 @@ jobs:
           use_oidc: true
           files: ./coverage.xml
           flags: unittests
-          fail_ci_if_error: true
+          # Codecov still indexes this repository as ashcoft/pol. After the
+          # rename to RSS-Finder the OIDC upload returns "Repository not found".
+          # Re-link the repo in Codecov, then set this back to true.
+          fail_ci_if_error: false
 
   lint:
     name: Lint & static checks
