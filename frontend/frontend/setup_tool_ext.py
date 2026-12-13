@@ -40,7 +40,7 @@ def build_xpath_results(selectors, file_name):
                 extracted_post = {}
                 for field_id, xpath_required in field_xpathes.items():
                     xpath, required = xpath_required
-                    if not (field_id in field_results):
+                    if field_id not in field_results:
                         field_results[field_id] = {}
                     xpath = xpath.strip()
                     try:
@@ -80,7 +80,7 @@ def build_xpath_results(selectors, file_name):
                     try:
                         doc.xpath(xpath).extract()
                     except ValueError:
-                        if not (field_id in field_results):
+                        if field_id not in field_results:
                             field_results[field_id] = {}
                         field_results[field_id]['error'] = 'Invalid selector'
                         success = False
