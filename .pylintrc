@@ -1,0 +1,6 @@
+[FORMAT]
+max-line-length=120
+
+[MESSAGES CONTROL]
+# The project does not use docstrings; documenting every helper is not a goal.
+disable=missing-module-docstring,missing-class-docstring,missing-function-docstring
