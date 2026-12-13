@@ -327,7 +327,7 @@ msgid "Discover RSS feeds from any website"
 msgstr "从任意网站发现 RSS 订阅源"
 
 msgid "Duplicate"
-msgstr "复制"
+msgstr "重复项"
 
 msgid "Edit with selector"
 msgstr "用选择器编辑"

@@ -337,7 +337,7 @@ msgid "Discover RSS feeds from any website"
 msgstr "Découvrez les flux RSS de n'importe quel site"
 
 msgid "Duplicate"
-msgstr "Dupliquer"
+msgstr "Doublon"
 
 msgid "Edit with selector"
 msgstr "Modifier avec un sélecteur"

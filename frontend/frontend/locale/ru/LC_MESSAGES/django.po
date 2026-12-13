@@ -339,7 +339,7 @@ msgid "Discover RSS feeds from any website"
 msgstr "Находите RSS-ленты на любом сайте"
 
 msgid "Duplicate"
-msgstr "Дублировать"
+msgstr "Дубликат"
 
 msgid "Edit with selector"
 msgstr "Редактировать селектором"
