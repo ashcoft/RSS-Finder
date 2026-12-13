@@ -7,3 +7,7 @@ frontend/frontend/static
 !.circleci
 !.dockerignore
 !.env.example
+
+# Keep lint config in the repo
+!.pylintrc
+!.codefactor.yml

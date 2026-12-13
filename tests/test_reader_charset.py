@@ -29,7 +29,7 @@ def test_decode_never_raises_on_broken_bytes():
 
 
 def test_decode_xml_removes_declaration_and_control_characters():
-    raw = '<?xml version="1.0" encoding="utf-8"?><rss>\x01<title>x</title></rss>'.encode('utf-8')
+    raw = b'<?xml version="1.0" encoding="utf-8"?><rss>\x01<title>x</title></rss>'
     text = charset.decode_xml(raw)
     assert not text.startswith('<?xml')
     assert '\x01' not in text

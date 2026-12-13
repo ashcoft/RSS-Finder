@@ -1,5 +1,5 @@
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -21,7 +21,7 @@ def _feed():
                 id='a',
                 summary='<p>Summary</p>',
                 content='<p>Full <b>body</b></p>',
-                date=datetime(2026, 11, 21, 10, tzinfo=timezone.utc),
+                date=datetime(2026, 11, 21, 10, tzinfo=UTC),
                 author='Alice',
                 images=['https://example.com/a.jpg'],
                 enclosures=[{'url': 'https://example.com/a.jpg',

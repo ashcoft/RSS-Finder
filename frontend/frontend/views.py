@@ -1,30 +1,33 @@
+import json
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
-import json
-import re
 
-from lxml import etree
-
-from django.contrib.auth import login as auth_login, logout as auth_logout
 from django.conf import settings as django_settings
-from django.db.models import Count
-from django.views.decorators.csrf import ensure_csrf_cookie
-from django.http import (
-    HttpResponseRedirect, HttpResponse, HttpResponseBadRequest,
-    HttpResponseNotAllowed)
-from django.shortcuts import get_object_or_404, redirect, render
+from django.contrib.auth import login as auth_login
+from django.contrib.auth import logout as auth_logout
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.db.models import Count
+from django.http import (
+    HttpResponse,
+    HttpResponseBadRequest,
+    HttpResponseNotAllowed,
+    HttpResponseRedirect,
+)
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
+from django.views.decorators.csrf import ensure_csrf_cookie
+from lxml import etree
 
 from . import settings as frontend_settings
 from .forms import FeedEditForm, IndexForm, LoginForm, SignUpForm
-from .models import Feed, Field, FeedField
+from .models import Feed, FeedField, Field
 from .settings import DOWNLOADER_PAGE_URL, FEED_PAGE_URL
-from .setup_tool import get_selection_tag_ids, build_xpathes_for_items
+from .setup_tool import build_xpathes_for_items, get_selection_tag_ids
 from .urlutils import normalize_discovery_url as _normalize_discovery_url
 
 DOWNLOADER_BASE_URL = getattr(frontend_settings, 'DOWNLOADER_BASE_URL', 'http://127.0.0.1:1234')

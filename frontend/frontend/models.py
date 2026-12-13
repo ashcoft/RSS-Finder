@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import models
 
+
 class Feed(models.Model):
     uri = models.CharField(max_length=2000)
     xpath = models.CharField(max_length=2000)

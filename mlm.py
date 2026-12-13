@@ -1,5 +1,7 @@
 import gc
-import time, sys
+import sys
+import time
+
 from twisted.logger import Logger
 
 log = Logger()

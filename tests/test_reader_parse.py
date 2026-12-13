@@ -1,4 +1,4 @@
-from datetime import timezone
+from datetime import UTC
 
 import pytest
 
@@ -6,8 +6,8 @@ from pol.reader.errors import ParseError
 from pol.reader.parse import (
     absolutize,
     html_to_text,
-    parse_date,
     page_image,
+    parse_date,
     parse_feed,
     sanitize_html,
     strip_links,
@@ -170,7 +170,7 @@ def test_html_to_text():
 def test_feed_url_defaults_are_kept():
     feed = parse_feed(RSS.encode(), 'https://example.com/feed')
     assert feed.url == 'https://example.com/feed'
-    assert feed.items[0].date.tzinfo == timezone.utc
+    assert feed.items[0].date.tzinfo == UTC
 
 
 MEDIA_RSS = """<?xml version="1.0" encoding="utf-8"?>

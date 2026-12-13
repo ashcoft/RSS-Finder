@@ -52,10 +52,10 @@ def test_parse_date_returns_none_for_unusable_values():
 
 def test_as_utc_normalizes_naive_and_aware_values():
     naive = datetime.datetime(2026, 11, 20, 12, 0)
-    assert _as_utc(naive) == naive.replace(tzinfo=datetime.timezone.utc)
+    assert _as_utc(naive) == naive.replace(tzinfo=datetime.UTC)
     aware = datetime.datetime(2026, 11, 20, 12, 0,
                              tzinfo=datetime.timezone(datetime.timedelta(hours=3)))
-    assert _as_utc(aware) == datetime.datetime(2026, 11, 20, 9, 0, tzinfo=datetime.timezone.utc)
+    assert _as_utc(aware) == datetime.datetime(2026, 11, 20, 9, 0, tzinfo=datetime.UTC)
     assert _as_utc(None) is None
 
 

@@ -1,4 +1,3 @@
-from hashlib import md5
 
 import os
 
@@ -41,20 +40,20 @@ def build_xpath_results(selectors, file_name):
                 extracted_post = {}
                 for field_id, xpath_required in field_xpathes.items():
                     xpath, required = xpath_required
-                    if not (field_id in field_results):
+                    if field_id not in field_results:
                         field_results[field_id] = {}
                     xpath = xpath.strip()
                     try:
                         extracts = elem.xpath(xpath).extract()
                         if not required:
                             if extracts:
-                                extracted_post[field_id] = u''.join(extracts)
+                                extracted_post[field_id] = ''.join(extracts)
                         else:
                             if not extracts:
                                 selected_required = False
                             else:
-                                extracted_post[field_id] = u''.join(extracts)
-                    except ValueError as ex:
+                                extracted_post[field_id] = ''.join(extracts)
+                    except ValueError:
                         success = False
                         field_results[field_id]['error'] = 'Invalid selector'
 
@@ -80,14 +79,14 @@ def build_xpath_results(selectors, file_name):
                     xpath = xpath.strip()
                     try:
                         doc.xpath(xpath).extract()
-                    except ValueError as ex:
-                        if not (field_id in field_results):
+                    except ValueError:
+                        if field_id not in field_results:
                             field_results[field_id] = {}
                         field_results[field_id]['error'] = 'Invalid selector'
                         success = False
 
 
-    except ValueError as ex:
+    except ValueError:
         feed_result = {'error': 'Invalid selector'}
         success = False
 

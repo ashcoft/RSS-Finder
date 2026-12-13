@@ -23,7 +23,7 @@ from django.contrib.auth.models import User  # noqa: E402
 from django.db import connection  # noqa: E402
 from django.test import Client, override_settings  # noqa: E402
 
-from frontend.frontend.models import Feed, Field, FeedField  # noqa: E402
+from frontend.frontend.models import Feed, FeedField, Field  # noqa: E402
 from tests.captcha_utils import captcha_data  # noqa: E402
 
 

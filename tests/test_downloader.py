@@ -1,17 +1,16 @@
-from __future__ import print_function
 
 import os
 
+from twisted.internet import defer, endpoints, reactor
+from twisted.logger import Logger
 from twisted.web.server import Site
 from twisted.web.static import File
-from twisted.internet import reactor, defer, endpoints
-from twisted.logger import Logger
 
 from pol.log import LogHandler
 from pol.server import Server
 
 
-class MFTests(object):
+class MFTests:
 
     def __init__(self):
         self.log = Logger()
