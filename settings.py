@@ -10,4 +10,4 @@ resolves or archives every path in the tree then failed on it (notably the
 GitHub Pages build).
 """
 
-from frontend.frontend.settings import *  # noqa: F403
+from frontend.frontend.settings import *  # noqa: F401,F403

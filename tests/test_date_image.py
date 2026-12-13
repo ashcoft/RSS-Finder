@@ -11,13 +11,13 @@ from scrapy.selector import Selector
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'frontend.frontend.settings')
 django.setup()
 
-from frontend.frontend.views import (
+from frontend.frontend.views import (  # noqa: E402
     _get_date_xpath,
     _get_image_xpath,
     _get_link_xpath,
     _xpath_base,
 )
-from pol.feed import (
+from pol.feed import (  # noqa: E402
     Feed,
     _as_utc,
     _image_mime,

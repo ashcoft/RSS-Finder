@@ -356,7 +356,7 @@ def _head_content_length(url):
 def _fetch_length(url):
     try:
         length = _head_content_length(url)
-    except Exception:
+    except Exception:  # noqa: BLE001 - a failed HEAD must not break the feed
         length = '0'
     ttl = _LENGTH_TTL if length != '0' else _LENGTH_FAILURE_TTL
     with _LENGTH_LOCK:
