@@ -139,18 +139,11 @@ a:focus {
     color: var(--link);
 }
 
-/* Forms */
-input,
-textarea,
-select,
-.uneditable-input {
-    background: var(--input-bg);
-    border-color: var(--input-border);
-    color: var(--text);
-}
-
-/* Bootstrap targets inputs with attribute selectors, which outrank the bare
-   element selector above; repeat them so the dark palette actually applies. */
+/* Forms
+   Bootstrap styles inputs with attribute selectors (input[type="text"], …)
+   and with [disabled]/[readonly], which outrank a bare element selector.
+   Match that specificity, then restate disabled/readonly afterwards so those
+   keep a muted background and stay visually distinct. */
 input[type="text"],
 input[type="email"],
 input[type="url"],
@@ -160,15 +153,36 @@ input[type="tel"],
 input[type="number"],
 input[type="date"],
 textarea,
-select {
+select,
+.uneditable-input {
     background-color: var(--input-bg);
     border-color: var(--input-border);
     color: var(--text);
 }
 
+input[disabled],
+input[readonly],
+textarea[disabled],
+textarea[readonly],
+select[disabled] {
+    background-color: var(--bg-soft);
+    color: var(--text-muted);
+}
+
 input::placeholder,
 textarea::placeholder {
     color: var(--text-muted);
+}
+
+/* The home page search field sits on its own white wrapper and sets the input
+   to transparent, so the wrapper has to follow the theme as well. */
+html[data-theme="dark"] .rss-search-box {
+    background: var(--surface);
+    border-color: var(--border);
+}
+
+html[data-theme="dark"] .rss-search-box #id_url {
+    color: var(--text);
 }
 
 input:focus,
