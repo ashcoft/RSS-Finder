@@ -196,3 +196,6 @@ msgstr ""
 
 msgid "contact.none"
 msgstr "No contact address is configured for this site."
+
+msgid "theme.toggle"
+msgstr "Switch theme"

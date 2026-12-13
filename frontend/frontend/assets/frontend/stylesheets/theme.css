@@ -1,0 +1,255 @@
+/*
+ * Theme tokens and overrides.
+ *
+ * The light theme keeps the stock Bootstrap palette; the dark theme re-points
+ * the same variables and overrides the handful of Bootstrap 2 components that
+ * hard-code colours (navbar, dropdowns, buttons, forms, tables, alerts).
+ */
+
+:root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --bg-soft: #f9fafb;
+    --surface: #ffffff;
+    --text: #111827;
+    --text-muted: #6b7280;
+    --border: #e5e7eb;
+    --link: #2563eb;
+    --link-hover: #1d4ed8;
+    --nav-bg: #ffffff;
+    --nav-text: #111827;
+    --input-bg: #ffffff;
+    --input-border: #d1d5db;
+    --code-bg: #f3f4f6;
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0f172a;
+    --bg-soft: #172033;
+    --surface: #1e293b;
+    --text: #e5e7eb;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --link: #60a5fa;
+    --link-hover: #93c5fd;
+    --nav-bg: #111827;
+    --nav-text: #e5e7eb;
+    --input-bg: #1e293b;
+    --input-border: #475569;
+    --code-bg: #0b1220;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+}
+
+a {
+    color: var(--link);
+}
+
+a:hover,
+a:focus {
+    color: var(--link-hover);
+}
+
+/* Navbar */
+.navbar-inner {
+    background: var(--nav-bg) !important;
+    border-color: var(--border) !important;
+    box-shadow: none;
+}
+
+.navbar .brand,
+.navbar .nav > li > a {
+    color: var(--nav-text) !important;
+    text-shadow: none;
+}
+
+.navbar .nav > li > a:hover,
+.navbar .nav > li > a:focus {
+    background: var(--bg-soft) !important;
+    color: var(--nav-text) !important;
+}
+
+.navbar .nav > .active > a,
+.navbar .nav > .active > a:hover,
+.navbar .nav > .active > a:focus {
+    background: var(--surface) !important;
+    color: var(--text) !important;
+    box-shadow: none;
+}
+
+/* Dropdowns */
+.dropdown-menu {
+    background: var(--surface);
+    border-color: var(--border);
+}
+
+.dropdown-menu > li > a,
+.dropdown-menu > li > span {
+    color: var(--text);
+}
+
+.dropdown-menu > li > a:hover,
+.dropdown-menu > li > a:focus {
+    background: var(--bg-soft);
+    color: var(--text);
+}
+
+.dropdown-menu > .active > a,
+.dropdown-menu > .active > a:hover {
+    background: var(--link);
+    color: #ffffff;
+}
+
+.dropdown-menu .divider {
+    background: var(--border);
+}
+
+/* Buttons */
+.btn {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+    text-shadow: none;
+}
+
+.btn:hover,
+.btn:focus {
+    background: var(--bg-soft);
+    color: var(--text);
+}
+
+.btn-primary {
+    background: var(--link);
+    border-color: var(--link);
+    color: #ffffff;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background: var(--link-hover);
+    border-color: var(--link-hover);
+    color: #ffffff;
+}
+
+.btn-link {
+    color: var(--link);
+}
+
+/* Forms */
+input,
+textarea,
+select,
+.uneditable-input {
+    background: var(--input-bg);
+    border-color: var(--input-border);
+    color: var(--text);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--link);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .18);
+}
+
+/* Surfaces */
+.well,
+.hero-unit,
+.page-header {
+    background: var(--surface);
+    border-color: var(--border);
+}
+
+.page-header {
+    border-bottom-color: var(--border);
+}
+
+hr {
+    border-color: var(--border);
+}
+
+/* Tables */
+.table {
+    background: transparent;
+}
+
+.table th,
+.table td {
+    border-color: var(--border);
+}
+
+.table-striped tbody > tr:nth-child(odd) > td,
+.table-striped tbody > tr:nth-child(odd) > th {
+    background: var(--bg-soft);
+}
+
+/* Alerts */
+.alert {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.alert-error {
+    background: #450a0a;
+    border-color: #7f1d1d;
+    color: #fecaca;
+}
+
+.alert-info,
+.alert-success {
+    background: #052e2b;
+    border-color: #115e59;
+    color: #ccfbf1;
+}
+
+/* Code */
+code,
+pre {
+    background: var(--code-bg);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+/* Modal */
+.modal {
+    background: var(--surface);
+    color: var(--text);
+}
+
+.modal-header,
+.modal-footer {
+    border-color: var(--border);
+}
+
+/* Footer */
+#footer {
+    color: var(--text-muted);
+}
+
+.muted,
+.help-block,
+.help-inline {
+    color: var(--text-muted) !important;
+}
+
+/* Theme toggle: show the moon in light mode, the sun in dark mode */
+.theme-toggle {
+    cursor: pointer;
+}
+
+.theme-toggle .theme-icon-sun {
+    display: none;
+}
+
+html[data-theme="dark"] .theme-toggle .theme-icon-sun {
+    display: inline;
+}
+
+html[data-theme="dark"] .theme-toggle .theme-icon-moon {
+    display: none;
+}

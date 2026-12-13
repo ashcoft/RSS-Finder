@@ -305,3 +305,6 @@ msgstr ""
 
 msgid "contact.none"
 msgstr "Tidak ada alamat kontak yang dikonfigurasi untuk situs ini."
+
+msgid "theme.toggle"
+msgstr "Ganti tema"

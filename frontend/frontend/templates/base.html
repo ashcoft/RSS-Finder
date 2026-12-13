@@ -8,6 +8,15 @@
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('rssfinder.theme');
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', saved || (dark ? 'dark' : 'light'));
+      } catch (e) { /* storage unavailable: fall back to the light theme */ }
+    })();
+  </script>
   <title>{% block title %}RSS Finder{% endblock %}</title>
   <meta name="description" content="{% block meta_desc %}{% trans "meta_desc" %}{% endblock %}" />
   <meta name="keywords" content="{% block meta_keywords %}{% trans "meta_keywords" %}{% endblock %}" />
@@ -41,11 +50,28 @@
 
         <div class="container-fluid nav-collapse">
           <ul class="nav pull-right">
-            {% get_available_languages as available_languages %}
-            {% for lang_code, lang_name in available_languages %}
-            {% get_language_info for lang_code as lang_info %}
-            <li>{% if lang_code == LANGUAGE_CODE %}<span class="lang">{{ lang_info.name_local }}</span>{% else %}<a href="/{{ lang_code }}/" class="lang"><span class="lang">{{ lang_info.name_local }}</span></a>{% endif %}</li>
-            {% endfor %}
+            {% get_language_info for LANGUAGE_CODE as current_lang %}
+            <li class="dropdown">
+              <a href="javascript:void(0)" class="dropdown-toggle" data-toggle="dropdown">
+                <span class="lang">{{ current_lang.name_local }}</span> <b class="caret"></b>
+              </a>
+              <ul class="dropdown-menu" role="menu">
+                {% get_available_languages as available_languages %}
+                {% for lang_code, lang_name in available_languages %}
+                  {% get_language_info for lang_code as lang_info %}
+                  <li{% if lang_code == LANGUAGE_CODE %} class="active"{% endif %}>
+                    <a href="/{{ lang_code }}/" hreflang="{{ lang_code }}">{{ lang_info.name_local }}</a>
+                  </li>
+                {% endfor %}
+              </ul>
+            </li>
+            <li class="divider-vertical"></li>
+            <li>
+              <a href="#" id="theme-toggle" class="theme-toggle" role="button"
+                 aria-label="{% trans 'theme.toggle' %}" title="{% trans 'theme.toggle' %}">
+                <span class="theme-icon-moon" aria-hidden="true">&#9789;</span><span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+              </a>
+            </li>
             <li class="divider-vertical"></li>
             <li><a href="{% url 'contact' %}">{% trans "contact" %}</a></li>
             <li class="divider-vertical"></li>
@@ -103,5 +129,18 @@
     <p class="credit">{% trans "brand" %}</p>
   </div>
 </div>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var toggle = document.getElementById('theme-toggle');
+      if (!toggle) return;
+      toggle.addEventListener('click', function (event) {
+        event.preventDefault();
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('rssfinder.theme', next); } catch (e) { /* ignore */ }
+      });
+    })();
+  </script>
 </body>
 </html>
