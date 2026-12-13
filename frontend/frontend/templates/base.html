@@ -3,7 +3,7 @@
 {% load pipeline %}
 {% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
@@ -41,9 +41,11 @@
 
         <div class="container-fluid nav-collapse">
           <ul class="nav pull-right">
-            <li>{% if LANGUAGE_CODE == 'ru' %} <a href="/en/" class="lang"><span class="lang">English</span></a> {% else %} <span class="lang">English</span> {% endif %}
-
-            <li>{% if LANGUAGE_CODE == 'en' %} <a href="/ru/" class="lang"><span class="lang">Русский</span></a> {% else %} <span class="lang">Русский</span> {% endif %}
+            {% get_available_languages as available_languages %}
+            {% for lang_code, lang_name in available_languages %}
+            {% get_language_info for lang_code as lang_info %}
+            <li>{% if lang_code == LANGUAGE_CODE %}<span class="lang">{{ lang_info.name_local }}</span>{% else %}<a href="/{{ lang_code }}/" class="lang"><span class="lang">{{ lang_info.name_local }}</span></a>{% endif %}</li>
+            {% endfor %}
             <li class="divider-vertical"></li>
             <li><a href="{% url 'contact' %}">{% trans "contact" %}</a></li>
             <li class="divider-vertical"></li>

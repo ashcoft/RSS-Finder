@@ -1,0 +1,302 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2017-08-24 20:51+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: zh-hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: templates/base.html:12
+msgid "meta_desc"
+msgstr "RSS Finder：为任意网页生成 RSS 订阅源"
+
+#: templates/base.html:13
+msgid "meta_keywords"
+msgstr "RSS,订阅源,生成器,网页"
+
+#: templates/base.html:65 templates/frontend/contact.html:7
+msgid "contact"
+msgstr "联系我们"
+
+#: templates/frontend/contact.html:18
+msgid "contact.title"
+msgstr "联系我们："
+
+#: templates/frontend/contact.html:24
+msgid "contact.msg"
+msgstr "我们会尽快回复"
+
+#: templates/frontend/index.html:5
+msgid "index_title"
+msgstr "RSS Finder：为任意网页生成 RSS 订阅源"
+
+#: templates/frontend/index.html:8 templates/frontend/index.html.py:20
+msgid "brand"
+msgstr "RSS Finder"
+
+#: templates/frontend/index.html:15 templates/frontend/index.html.py:16
+#: templates/frontend/index.html:43
+msgid "help"
+msgstr "帮助"
+
+#: templates/frontend/index.html:22
+msgid "hello"
+msgstr "自己创建订阅源！"
+
+#: templates/frontend/index.html:33
+msgid "go"
+msgstr "开始！"
+
+#: templates/frontend/index.html:46
+msgid "help.header"
+msgstr "如何创建订阅源"
+
+#: templates/frontend/preview.html:11
+msgid "subscribe.feed_ready"
+msgstr "订阅源已就绪！"
+
+#: templates/frontend/preview.html:19
+msgid "subscribe.your_feed"
+msgstr "你的订阅源"
+
+#: templates/frontend/preview.html:26
+msgid "subscribe.loading"
+msgstr "加载中..."
+
+#: templates/frontend/preview.html:35
+msgid "subscribe.preview"
+msgstr "预览"
+
+#: templates/frontend/setup.html:55
+msgid "xpath.link"
+msgstr "http://www.zvon.org/comp/r/tut-XPath_1.html"
+
+#: templates/frontend/setup.html:63
+msgid "setup.you_are_creating_feed_with"
+msgstr "你正在创建的订阅源包含"
+
+#: templates/frontend/setup.html:64
+msgid "setup.help"
+msgstr "点击按钮，将光标移到下方文档上，选择需要的区块"
+
+#: templates/frontend/setup.html:65 templates/frontend/setup.html.py:196
+msgid "setup.title"
+msgstr "标题"
+
+#: templates/frontend/setup.html:65
+msgid "setup.and"
+msgstr "和"
+
+#: templates/frontend/setup.html:66 templates/frontend/setup.html.py:200
+msgid "setup.description"
+msgstr "描述"
+
+#: templates/frontend/setup.html:74
+msgid "setup.item_xpath"
+msgstr "文章 XPath"
+
+#: templates/frontend/setup.html:76 templates/frontend/setup.html.py:87
+#: templates/frontend/setup.html:98 templates/frontend/setup.html.py:109
+msgid "setup.skipped"
+msgstr "已跳过"
+
+#: templates/frontend/setup.html:77 templates/frontend/setup.html.py:88
+#: templates/frontend/setup.html:99 templates/frontend/setup.html.py:110
+msgid "setup.Selected"
+msgstr "已选择 %s 个片段"
+
+#: templates/frontend/setup.html:81
+msgid "setup.title_xpath"
+msgstr "标题 XPath"
+
+#: templates/frontend/setup.html:84 templates/frontend/setup.html.py:95
+#: templates/frontend/setup.html:106
+msgid "setup.Required"
+msgstr "必填"
+
+#: templates/frontend/setup.html:85 templates/frontend/setup.html.py:96
+#: templates/frontend/setup.html:107
+msgid "setup.Optional"
+msgstr "可选"
+
+#: templates/frontend/setup.html:92
+msgid "setup.link_xpath"
+msgstr "链接 XPath"
+
+#: templates/frontend/setup.html:103
+msgid "setup.description_xpath"
+msgstr "描述 XPath"
+
+#: templates/frontend/setup.html:116
+msgid "setup.clicker_tip"
+msgstr "可视化编辑器"
+
+#: templates/frontend/setup.html:118
+msgid "setup.confirm_loose"
+msgstr "你的修改将会丢失。确定要继续吗？"
+
+#: templates/frontend/setup.html:119
+msgid "setup.extended_tip"
+msgstr "选择器编辑器"
+
+#: templates/frontend/setup.html:121
+msgid "setup.check"
+msgstr "检查"
+
+#: templates/frontend/setup.html:122
+msgid "setup.create"
+msgstr "创建"
+
+#: templates/frontend/setup.html:137
+msgid "setup.found_posts"
+msgstr "找到的文章"
+
+#: templates/frontend/setup.html:192
+msgid "setup.no_posts"
+msgstr "没有找到文章"
+
+#: templates/frontend/setup.html:198
+msgid "setup.link"
+msgstr "链接"
+
+msgid "setup.date"
+msgstr "日期"
+
+msgid "setup.image"
+msgstr "图片"
+
+msgid "setup.date_xpath"
+msgstr "日期 XPath"
+
+msgid "setup.image_xpath"
+msgstr "图片 XPath"
+
+msgid "My feeds"
+msgstr "我的订阅源"
+
+msgid "Sign out"
+msgstr "退出登录"
+
+msgid "Sign up"
+msgstr "注册"
+
+msgid "Log in"
+msgstr "登录"
+
+msgid "Edit feed"
+msgstr "编辑订阅源"
+
+msgid "Delete this feed?"
+msgstr "删除此订阅源？"
+
+msgid "These feeds are stored in this browser session."
+msgstr "这些订阅源保存在当前浏览器会话中。"
+
+msgid "Create an account"
+msgstr "创建账户"
+
+msgid "or"
+msgstr "或"
+
+msgid "log in"
+msgstr "登录"
+
+msgid "to keep them."
+msgstr "以保留它们。"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "Page"
+msgstr "页面"
+
+msgid "Fields"
+msgstr "字段"
+
+msgid "Created"
+msgstr "创建时间"
+
+msgid "Preview"
+msgstr "预览"
+
+msgid "Edit"
+msgstr "编辑"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "You have no feeds yet."
+msgstr "你还没有订阅源。"
+
+msgid "Create your first feed"
+msgstr "创建你的第一个订阅源"
+
+msgid "Source page:"
+msgstr "来源页面："
+
+msgid "Field selectors"
+msgstr "字段选择器"
+
+msgid ""
+"Leave a selector empty to drop that field from the feed. At least one field "
+"is required."
+msgstr ""
+"Оставьте селектор пустым, чтобы убрать это поле из ленты. Нужно указать хотя"
+" бы одно поле."
+
+msgid "Save changes"
+msgstr "保存修改"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Back to my feeds"
+msgstr "返回我的订阅源"
+
+msgid "Create account"
+msgstr "创建账户"
+
+msgid "I already have an account"
+msgstr "我已有账户"
+
+msgid "Page URL"
+msgstr "页面 URL"
+
+msgid "Post xpath"
+msgstr "文章 XPath"
+
+msgid "Invalid XPath"
+msgstr "无效的 XPath"
+
+msgid "This URL is not allowed."
+msgstr "此 URL 不被允许。"
+
+msgid "Select at least one feed field."
+msgstr "请至少选择一个订阅源字段。"
+
+msgid "You cannot manage this feed."
+msgstr "你无法管理此订阅源。"
+
+msgid "You cannot delete this feed."
+msgstr "你无法删除此订阅源。"
+
+msgid "{name} xpath"
+msgstr "{name} XPath"
+
+msgid "help.body"
+msgstr "输入要跟踪的网页地址，确认你是真人，然后选择构成每篇文章的元素。RSS Finder 会据此生成可订阅的订阅源。"
+
+msgid "contact.none"
+msgstr "此站点未配置联系地址。"

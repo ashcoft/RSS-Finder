@@ -123,6 +123,10 @@ LANGUAGE_CODE = 'en'
 LANGUAGES = (
     ('en', 'English'),
     ('ru', 'Russian'),
+    ('de', 'Deutsch'),
+    ('fr', 'Français'),
+    ('zh-hans', '简体中文'),
+    ('id', 'Bahasa Indonesia'),
 )
 
 # Resolve the catalogs from the app directory. Without this, the locale folder is
