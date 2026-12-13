@@ -303,3 +303,67 @@ msgstr "此站点未配置联系地址。"
 
 msgid "theme.toggle"
 msgstr "切换主题"
+
+msgid ""
+"A feed for this page already exists, so the existing feed was opened instead"
+" of creating a duplicate."
+msgstr "此页面已存在订阅源，已打开现有订阅源，未创建重复项。"
+
+msgid "Close preview"
+msgstr "关闭预览"
+
+msgid "Complete the verification below."
+msgstr "请在下方完成验证。"
+
+msgid ""
+"Complete the verification, then enter a website URL. If it publishes RSS, "
+"we'll list the feeds; otherwise we'll open the feed builder."
+msgstr "完成验证，然后输入网页地址。如果该页面提供 RSS，我们会列出订阅源；否则将打开订阅源构建器。"
+
+msgid "Copy feed URL"
+msgstr "复制订阅源地址"
+
+msgid "Discover RSS feeds from any website"
+msgstr "从任意网站发现 RSS 订阅源"
+
+msgid "Duplicate"
+msgstr "重复项"
+
+msgid "Edit with selector"
+msgstr "用选择器编辑"
+
+msgid "Export OPML"
+msgstr "导出 OPML"
+
+msgid "Feed"
+msgstr "订阅源"
+
+msgid "Feed preview"
+msgstr "订阅源预览"
+
+msgid "Find RSS"
+msgstr "查找 RSS"
+
+msgid "Full page"
+msgstr "整页"
+
+msgid "RSS Finder"
+msgstr "RSS Finder"
+
+msgid "Verification"
+msgstr "验证"
+
+msgid "Complete the verification first."
+msgstr "请先完成验证。"
+
+msgid "Invalid URL format"
+msgstr "URL 格式无效"
+
+msgid "This URL could not be resolved."
+msgstr "无法解析此 URL。"
+
+msgid "Verification failed. Please try again."
+msgstr "验证失败，请重试。"
+
+msgid "You already have a feed for this page."
+msgstr "你已有此页面的订阅源。"

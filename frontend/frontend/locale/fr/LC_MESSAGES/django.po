@@ -308,3 +308,72 @@ msgstr "Aucune adresse de contact n'est configurée pour ce site."
 
 msgid "theme.toggle"
 msgstr "Changer de thème"
+
+msgid ""
+"A feed for this page already exists, so the existing feed was opened instead"
+" of creating a duplicate."
+msgstr ""
+"Un flux existe déjà pour cette page ; le flux existant a été ouvert au lieu "
+"de créer un doublon."
+
+msgid "Close preview"
+msgstr "Fermer l'aperçu"
+
+msgid "Complete the verification below."
+msgstr "Effectuez la vérification ci-dessous."
+
+msgid ""
+"Complete the verification, then enter a website URL. If it publishes RSS, "
+"we'll list the feeds; otherwise we'll open the feed builder."
+msgstr ""
+"Effectuez la vérification, puis saisissez l'URL d'une page. Si elle publie "
+"un flux RSS, nous listerons les flux ; sinon, nous ouvrirons l'éditeur de "
+"flux."
+
+msgid "Copy feed URL"
+msgstr "Copier l'URL du flux"
+
+msgid "Discover RSS feeds from any website"
+msgstr "Découvrez les flux RSS de n'importe quel site"
+
+msgid "Duplicate"
+msgstr "Doublon"
+
+msgid "Edit with selector"
+msgstr "Modifier avec un sélecteur"
+
+msgid "Export OPML"
+msgstr "Exporter en OPML"
+
+msgid "Feed"
+msgstr "Flux"
+
+msgid "Feed preview"
+msgstr "Aperçu du flux"
+
+msgid "Find RSS"
+msgstr "Trouver le RSS"
+
+msgid "Full page"
+msgstr "Page entière"
+
+msgid "RSS Finder"
+msgstr "RSS Finder"
+
+msgid "Verification"
+msgstr "Vérification"
+
+msgid "Complete the verification first."
+msgstr "Effectuez d'abord la vérification."
+
+msgid "Invalid URL format"
+msgstr "Format d'URL non valide"
+
+msgid "This URL could not be resolved."
+msgstr "Cette URL n'a pas pu être résolue."
+
+msgid "Verification failed. Please try again."
+msgstr "La vérification a échoué. Veuillez réessayer."
+
+msgid "You already have a feed for this page."
+msgstr "Vous avez déjà un flux pour cette page."
