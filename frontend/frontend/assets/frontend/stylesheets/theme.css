@@ -149,6 +149,28 @@ select,
     color: var(--text);
 }
 
+/* Bootstrap targets inputs with attribute selectors, which outrank the bare
+   element selector above; repeat them so the dark palette actually applies. */
+input[type="text"],
+input[type="email"],
+input[type="url"],
+input[type="password"],
+input[type="search"],
+input[type="tel"],
+input[type="number"],
+input[type="date"],
+textarea,
+select {
+    background-color: var(--input-bg);
+    border-color: var(--input-border);
+    color: var(--text);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--text-muted);
+}
+
 input:focus,
 textarea:focus,
 select:focus {
