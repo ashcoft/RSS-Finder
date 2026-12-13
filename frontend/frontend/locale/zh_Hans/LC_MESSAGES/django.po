@@ -300,3 +300,6 @@ msgstr "输入要跟踪的网页地址，确认你是真人，然后选择构成
 
 msgid "contact.none"
 msgstr "此站点未配置联系地址。"
+
+msgid "theme.toggle"
+msgstr "切换主题"

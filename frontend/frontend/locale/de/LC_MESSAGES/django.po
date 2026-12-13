@@ -305,3 +305,6 @@ msgstr ""
 
 msgid "contact.none"
 msgstr "Für diese Seite ist keine Kontaktadresse konfiguriert."
+
+msgid "theme.toggle"
+msgstr "Design wechseln"

@@ -179,6 +179,7 @@ PIPELINE = {
               'frontend/stylesheets/bootstrap_and_overrides.css.css',
               'frontend/stylesheets/wizard.css.css',
               'frontend/stylesheets/google-code-prettify/prettify.css',
+              'frontend/stylesheets/theme.css',
             ),
             'output_filename': 'frontend/stylesheets/app.css',
             'extra_context': {
