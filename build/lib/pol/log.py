@@ -1,6 +1,5 @@
 import sys
-
-from twisted.logger import formatEventAsClassicLogText, globalLogBeginner
+from twisted.logger import globalLogBeginner, formatEventAsClassicLogText
 
 
 class bcolors:
@@ -14,7 +13,7 @@ class bcolors:
     UNDERLINE = '\033[4m'
 
 
-class LogHandler:
+class LogHandler(object):
     """Handler of twisted log meaasges"""
 
     def __init__(self):
