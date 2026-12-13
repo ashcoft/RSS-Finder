@@ -308,3 +308,72 @@ msgstr "Für diese Seite ist keine Kontaktadresse konfiguriert."
 
 msgid "theme.toggle"
 msgstr "Design wechseln"
+
+msgid ""
+"A feed for this page already exists, so the existing feed was opened instead"
+" of creating a duplicate."
+msgstr ""
+"Für diese Seite gibt es bereits einen Feed, daher wurde der vorhandene Feed "
+"geöffnet, statt ein Duplikat zu erstellen."
+
+msgid "Close preview"
+msgstr "Vorschau schließen"
+
+msgid "Complete the verification below."
+msgstr "Schließe die Verifizierung unten ab."
+
+msgid ""
+"Complete the verification, then enter a website URL. If it publishes RSS, "
+"we'll list the feeds; otherwise we'll open the feed builder."
+msgstr ""
+"Schließe die Verifizierung ab und gib dann eine Webseiten-URL ein. Wenn die "
+"Seite RSS veröffentlicht, listen wir die Feeds auf; andernfalls öffnen wir "
+"den Feed-Editor."
+
+msgid "Copy feed URL"
+msgstr "Feed-URL kopieren"
+
+msgid "Discover RSS feeds from any website"
+msgstr "RSS-Feeds von jeder Webseite entdecken"
+
+msgid "Duplicate"
+msgstr "Duplizieren"
+
+msgid "Edit with selector"
+msgstr "Mit Selektor bearbeiten"
+
+msgid "Export OPML"
+msgstr "OPML exportieren"
+
+msgid "Feed"
+msgstr "Feed"
+
+msgid "Feed preview"
+msgstr "Feed-Vorschau"
+
+msgid "Find RSS"
+msgstr "RSS finden"
+
+msgid "Full page"
+msgstr "Ganze Seite"
+
+msgid "RSS Finder"
+msgstr "RSS Finder"
+
+msgid "Verification"
+msgstr "Verifizierung"
+
+msgid "Complete the verification first."
+msgstr "Schließe zuerst die Verifizierung ab."
+
+msgid "Invalid URL format"
+msgstr "Ungültiges URL-Format"
+
+msgid "This URL could not be resolved."
+msgstr "Diese URL konnte nicht aufgelöst werden."
+
+msgid "Verification failed. Please try again."
+msgstr "Verifizierung fehlgeschlagen. Bitte versuche es erneut."
+
+msgid "You already have a feed for this page."
+msgstr "Du hast bereits einen Feed für diese Seite."

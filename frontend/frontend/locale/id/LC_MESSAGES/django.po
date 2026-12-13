@@ -308,3 +308,72 @@ msgstr "Tidak ada alamat kontak yang dikonfigurasi untuk situs ini."
 
 msgid "theme.toggle"
 msgstr "Ganti tema"
+
+msgid ""
+"A feed for this page already exists, so the existing feed was opened instead"
+" of creating a duplicate."
+msgstr ""
+"Feed untuk halaman ini sudah ada, jadi feed yang ada dibuka alih-alih "
+"membuat duplikat."
+
+msgid "Close preview"
+msgstr "Tutup pratinjau"
+
+msgid "Complete the verification below."
+msgstr "Selesaikan verifikasi di bawah."
+
+msgid ""
+"Complete the verification, then enter a website URL. If it publishes RSS, "
+"we'll list the feeds; otherwise we'll open the feed builder."
+msgstr ""
+"Selesaikan verifikasi, lalu masukkan URL halaman. Jika halaman menerbitkan "
+"RSS, kami akan menampilkan daftar feed; jika tidak, kami akan membuka "
+"pembuat feed."
+
+msgid "Copy feed URL"
+msgstr "Salin URL feed"
+
+msgid "Discover RSS feeds from any website"
+msgstr "Temukan feed RSS dari situs web mana pun"
+
+msgid "Duplicate"
+msgstr "Duplikat"
+
+msgid "Edit with selector"
+msgstr "Edit dengan selektor"
+
+msgid "Export OPML"
+msgstr "Ekspor OPML"
+
+msgid "Feed"
+msgstr "Feed"
+
+msgid "Feed preview"
+msgstr "Pratinjau feed"
+
+msgid "Find RSS"
+msgstr "Cari RSS"
+
+msgid "Full page"
+msgstr "Halaman penuh"
+
+msgid "RSS Finder"
+msgstr "RSS Finder"
+
+msgid "Verification"
+msgstr "Verifikasi"
+
+msgid "Complete the verification first."
+msgstr "Selesaikan verifikasi terlebih dahulu."
+
+msgid "Invalid URL format"
+msgstr "Format URL tidak valid"
+
+msgid "This URL could not be resolved."
+msgstr "URL ini tidak dapat diselesaikan."
+
+msgid "Verification failed. Please try again."
+msgstr "Verifikasi gagal. Silakan coba lagi."
+
+msgid "You already have a feed for this page."
+msgstr "Anda sudah memiliki feed untuk halaman ini."

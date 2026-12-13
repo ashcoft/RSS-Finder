@@ -311,3 +311,71 @@ msgstr "Для этого сайта не настроен контактный 
 
 msgid "theme.toggle"
 msgstr "Сменить тему"
+
+msgid ""
+"A feed for this page already exists, so the existing feed was opened instead"
+" of creating a duplicate."
+msgstr ""
+"Для этой страницы уже есть лента, поэтому открыта существующая лента вместо "
+"создания дубликата."
+
+msgid "Close preview"
+msgstr "Закрыть предпросмотр"
+
+msgid "Complete the verification below."
+msgstr "Пройдите проверку ниже."
+
+msgid ""
+"Complete the verification, then enter a website URL. If it publishes RSS, "
+"we'll list the feeds; otherwise we'll open the feed builder."
+msgstr ""
+"Пройдите проверку, затем введите адрес страницы. Если страница публикует "
+"RSS, мы покажем список лент; иначе откроем конструктор ленты."
+
+msgid "Copy feed URL"
+msgstr "Скопировать адрес ленты"
+
+msgid "Discover RSS feeds from any website"
+msgstr "Находите RSS-ленты на любом сайте"
+
+msgid "Duplicate"
+msgstr "Дублировать"
+
+msgid "Edit with selector"
+msgstr "Редактировать селектором"
+
+msgid "Export OPML"
+msgstr "Экспорт OPML"
+
+msgid "Feed"
+msgstr "Лента"
+
+msgid "Feed preview"
+msgstr "Предпросмотр ленты"
+
+msgid "Find RSS"
+msgstr "Найти RSS"
+
+msgid "Full page"
+msgstr "Вся страница"
+
+msgid "RSS Finder"
+msgstr "RSS Finder"
+
+msgid "Verification"
+msgstr "Проверка"
+
+msgid "Complete the verification first."
+msgstr "Сначала пройдите проверку."
+
+msgid "Invalid URL format"
+msgstr "Неверный формат URL"
+
+msgid "This URL could not be resolved."
+msgstr "Не удалось разрешить этот URL."
+
+msgid "Verification failed. Please try again."
+msgstr "Проверка не удалась. Попробуйте ещё раз."
+
+msgid "You already have a feed for this page."
+msgstr "У вас уже есть лента для этой страницы."

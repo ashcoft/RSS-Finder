@@ -199,3 +199,71 @@ msgstr "No contact address is configured for this site."
 
 msgid "theme.toggle"
 msgstr "Switch theme"
+
+msgid ""
+"A feed for this page already exists, so the existing feed was opened instead"
+" of creating a duplicate."
+msgstr ""
+"A feed for this page already exists, so the existing feed was opened instead"
+" of creating a duplicate."
+
+msgid "Close preview"
+msgstr "Close preview"
+
+msgid "Complete the verification below."
+msgstr "Complete the verification below."
+
+msgid ""
+"Complete the verification, then enter a website URL. If it publishes RSS, "
+"we'll list the feeds; otherwise we'll open the feed builder."
+msgstr ""
+"Complete the verification, then enter a website URL. If it publishes RSS, "
+"we'll list the feeds; otherwise we'll open the feed builder."
+
+msgid "Copy feed URL"
+msgstr "Copy feed URL"
+
+msgid "Discover RSS feeds from any website"
+msgstr "Discover RSS feeds from any website"
+
+msgid "Duplicate"
+msgstr "Duplicate"
+
+msgid "Edit with selector"
+msgstr "Edit with selector"
+
+msgid "Export OPML"
+msgstr "Export OPML"
+
+msgid "Feed"
+msgstr "Feed"
+
+msgid "Feed preview"
+msgstr "Feed preview"
+
+msgid "Find RSS"
+msgstr "Find RSS"
+
+msgid "Full page"
+msgstr "Full page"
+
+msgid "RSS Finder"
+msgstr "RSS Finder"
+
+msgid "Verification"
+msgstr "Verification"
+
+msgid "Complete the verification first."
+msgstr "Complete the verification first."
+
+msgid "Invalid URL format"
+msgstr "Invalid URL format"
+
+msgid "This URL could not be resolved."
+msgstr "This URL could not be resolved."
+
+msgid "Verification failed. Please try again."
+msgstr "Verification failed. Please try again."
+
+msgid "You already have a feed for this page."
+msgstr "You already have a feed for this page."
