@@ -1,30 +1,28 @@
-import w3lib.url
-import w3lib.html
-
 import concurrent.futures
-import six
-from lxml import etree
-from lxml import html as lxml_html
+import datetime
 import hashlib
 import html
 import mimetypes
-import re, sys
+import re
 import threading
 import time
 import urllib.request
+from contextlib import closing
 from hashlib import md5
 
+import six
+import w3lib.html
+import w3lib.url
 from dateutil import parser as date_parser
-import datetime
-
-from contextlib import closing
-from settings import DATABASES, DOWNLOADER_USER_AGENT
+from lxml import etree
+from lxml import html as lxml_html
 from twisted.logger import Logger
+
+from settings import DOWNLOADER_USER_AGENT
 
 from .db import get_conn
 from .feedformats import BUILDERS, RSS
 from .reader.safety import assert_public_url
-
 
 log = Logger()
 
@@ -297,7 +295,7 @@ def _parse_date(value):
     if (first.year, first.month, first.day) != (second.year, second.month, second.day):
         return None
     if first.tzinfo is None:
-        first = first.replace(tzinfo=datetime.timezone.utc)
+        first = first.replace(tzinfo=datetime.UTC)
     return first
 
 
@@ -305,8 +303,8 @@ def _as_utc(value):
     if not value:
         return None
     if value.tzinfo is None:
-        return value.replace(tzinfo=datetime.timezone.utc)
-    return value.astimezone(datetime.timezone.utc)
+        return value.replace(tzinfo=datetime.UTC)
+    return value.astimezone(datetime.UTC)
 
 
 def _image_mime(url):
@@ -358,7 +356,7 @@ def _head_content_length(url):
 def _fetch_length(url):
     try:
         length = _head_content_length(url)
-    except Exception:  # noqa: BLE001 - a failed HEAD must not break the feed
+    except Exception:
         length = '0'
     ttl = _LENGTH_TTL if length != '0' else _LENGTH_FAILURE_TTL
     with _LENGTH_LOCK:
@@ -394,7 +392,7 @@ def _image_lengths(urls):
     return lengths
 
 
-class Feed(object):
+class Feed:
 
     url_hash_regexp = re.compile('(#.*)?$')
 
@@ -522,7 +520,7 @@ class Feed(object):
                     value = self._extract_image(node, feed_config['fields']['image'])
                 else:
                     extracted = node.xpath(feed_config['fields'][field_name]).extract()
-                    value = u''.join(extracted) if extracted else None
+                    value = ''.join(extracted) if extracted else None
                     if field_name == 'link' and value:
                         value = self._build_link(page_unicode, feed_config['uri'], value)
 

@@ -13,9 +13,9 @@ Including another URLconf
     1. Add an import:  from blog import urls as blog_urls
     2. Add a URL to urlpatterns:  url(r'^blog/', include(blog_urls))
 """
-from django.urls import re_path as url
 from django.conf.urls.i18n import i18n_patterns
 from django.contrib import admin
+from django.urls import re_path as url
 
 from . import views
 

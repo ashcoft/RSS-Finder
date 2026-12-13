@@ -1,41 +1,38 @@
-from __future__ import print_function
+import json
+import os
+import pickle
+import re
+import stat
+import sys
+import time
+import traceback
+import zlib
 from datetime import datetime
 from hashlib import sha256
-import json
-import pickle
-import zlib
-import stat
-import time, sys, traceback
-import re
-import os
 
 import brotli
 import six
 from lxml import etree
-
-from twisted.web import server, resource
-from twisted.internet import reactor, endpoints, defer
-from twisted.web.client import Agent, BrowserLikeRedirectAgent, PartialDownloadError, HTTPConnectionPool
-from twisted.web.server import NOT_DONE_YET
-from twisted.web.http_headers import Headers
-from twisted.web.http import INTERNAL_SERVER_ERROR
+from twisted.internet import defer, endpoints, reactor
+from twisted.web import resource, server
+from twisted.web.client import Agent, BrowserLikeRedirectAgent, PartialDownloadError
 from twisted.web.html import escape
-twisted_headers = Headers
-from twisted.logger import Logger
+from twisted.web.http import INTERNAL_SERVER_ERROR
+from twisted.web.http_headers import Headers
+from twisted.web.server import NOT_DONE_YET
 
-from scrapy.http.response.text import TextResponse
-from scrapy.http import Headers
-from scrapy.responsetypes import responsetypes
+twisted_headers = Headers
 from scrapy.core.downloader.contextfactory import ScrapyClientContextFactory
-from scrapy.selector import Selector
+from scrapy.http import Headers
+from scrapy.http.response.text import TextResponse
+from scrapy.responsetypes import responsetypes
+from twisted.logger import Logger
 
 from pol.log import LogHandler
+
+from .client import IGNORE_SIZE, ppReadBody
 from .feed import Feed
-from .client import ppReadBody, IGNORE_SIZE
 from .reader.web import ReaderEndpoints
-
-from twisted.logger import Logger
-
 
 log = Logger()
 
@@ -43,7 +40,7 @@ log = Logger()
 def _text(value):
     return value.decode('utf-8', 'replace') if isinstance(value, bytes) else value
 
-class Downloader(object):
+class Downloader:
 
     def __init__(self, feed, debug, snapshot_dir, stat_tool, memon, request,
                  url, feed_config, selector_defer, sanitize, max_size):
@@ -424,7 +421,7 @@ class Site(resource.Resource):
                         with os.fdopen(fd, 'rb') as f:
                             fd = -1  # ownership transferred to fdopen
                             return pickle.load(f)
-                except (IOError, OSError):
+                except OSError:
                     pass
                 finally:
                     if fd != -1:
@@ -476,7 +473,7 @@ class Site(resource.Resource):
         request.setResponseCode(405)
         return b'Method not allowed'
 
-class Server(object):
+class Server:
 
     def __init__(self, port, db_creds, snapshot_dir, user_agent, debug=False, limiter=None, memon=None, stat_tool=None, prefetch_dir=None, feed=None, sitecls=None, downloadercls=None, max_size=IGNORE_SIZE, reader=None):
         self.port = port

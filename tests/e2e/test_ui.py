@@ -11,7 +11,7 @@ import pytest
 
 pytest.importorskip('playwright.sync_api')
 
-from playwright.sync_api import expect, sync_playwright  # noqa: E402
+from playwright.sync_api import expect, sync_playwright
 
 BASE_URL = os.environ.get('E2E_BASE_URL', 'http://127.0.0.1')
 

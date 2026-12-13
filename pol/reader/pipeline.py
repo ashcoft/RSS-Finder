@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import fnmatch
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from urllib.parse import urljoin, urlsplit
 
 from lxml import etree
@@ -25,7 +25,13 @@ from .model import Feed
 from .output import format_feed
 from .parse import absolutize, html_to_text, parse_feed, strip_links
 from .readability import extract
-from .urls import clean_url, decode_feedsportal, is_http_url, normalize_url, unwrap_redirector
+from .urls import (
+    clean_url,
+    decode_feedsportal,
+    is_http_url,
+    normalize_url,
+    unwrap_redirector,
+)
 
 
 @dataclass
@@ -245,7 +251,7 @@ def _items_to_process(feed, options):
     if order == 'last':
         return items[-limit:]
     if order in ('newest', 'oldest'):
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         ordered = sorted(items, key=lambda item: item.date or now)
         if order == 'newest':
             ordered.reverse()

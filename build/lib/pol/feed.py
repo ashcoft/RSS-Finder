@@ -1,26 +1,21 @@
-import w3lib.url
-import w3lib.html
-
-import six
-from lxml import etree
-from lxml import html as lxml_html
+import datetime
 import hashlib
 import html
 import mimetypes
-import re, sys
+import re
+from contextlib import closing
 from hashlib import md5
 
+import six
+import w3lib.html
+import w3lib.url
 from dateutil import parser as date_parser
-from feedgenerator import Rss201rev2Feed, Enclosure
-import datetime
-
-import MySQLdb
-from contextlib import closing
-from settings import DATABASES, DOWNLOADER_USER_AGENT
+from feedgenerator import Enclosure, Rss201rev2Feed
+from lxml import etree
+from lxml import html as lxml_html
 from twisted.logger import Logger
 
 from .db import get_conn
-
 
 log = Logger()
 
@@ -82,7 +77,7 @@ def _parse_date(value):
     if (first.year, first.month, first.day) != (second.year, second.month, second.day):
         return None
     if first.tzinfo is None:
-        first = first.replace(tzinfo=datetime.timezone.utc)
+        first = first.replace(tzinfo=datetime.UTC)
     return first
 
 
@@ -90,8 +85,8 @@ def _as_utc(value):
     if not value:
         return None
     if value.tzinfo is None:
-        return value.replace(tzinfo=datetime.timezone.utc)
-    return value.astimezone(datetime.timezone.utc)
+        return value.replace(tzinfo=datetime.UTC)
+    return value.astimezone(datetime.UTC)
 
 
 def _image_mime(url):
@@ -100,7 +95,7 @@ def _image_mime(url):
     return mime if mime and mime.startswith('image/') else 'image/jpeg'
 
 
-class Feed(object):
+class Feed:
 
     url_hash_regexp = re.compile('(#.*)?$')
 
@@ -217,7 +212,7 @@ class Feed(object):
                     value = self._extract_image(node, feed_config['fields']['image'])
                 else:
                     extracted = node.xpath(feed_config['fields'][field_name]).extract()
-                    value = u''.join(extracted) if extracted else None
+                    value = ''.join(extracted) if extracted else None
                     if field_name == 'link' and value:
                         value = self._build_link(page_unicode, feed_config['uri'], value)
 
@@ -254,7 +249,7 @@ class Feed(object):
                 if image not in desc:
                     desc = '<img src="%s" alt="" />' % html.escape(image) + desc
             time = (_parse_date(item.get('date')) or _as_utc(item.get('time'))
-                    or datetime.datetime.now(datetime.timezone.utc))
+                    or datetime.datetime.now(datetime.UTC))
             if 'link' in item:
                 link = item['link']
             else:

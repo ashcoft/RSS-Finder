@@ -8,7 +8,8 @@ import re
 import ssl
 import zlib
 from dataclasses import dataclass, field
-from urllib import error, request as urllib_request
+from urllib import error
+from urllib import request as urllib_request
 from urllib.parse import urljoin
 
 from lxml import html as lxml_html

@@ -61,7 +61,7 @@ def assert_public_url(url: str, resolver=resolve_addresses) -> str:
     if is_blocked_host(host):
         raise InvalidURLError('URL host is not allowed')
     try:
-        parts.port  # noqa: B018 - validates the port
+        parts.port
     except ValueError as exc:
         raise InvalidURLError('Invalid URL port') from exc
 

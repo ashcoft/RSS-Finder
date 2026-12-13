@@ -63,7 +63,7 @@ def normalize_url(url: str) -> str:
     try:
         parts = urlsplit(candidate)
         host = parts.hostname
-        parts.port  # noqa: B018 - raises ValueError for invalid ports
+        parts.port
     except ValueError as exc:
         raise InvalidURLError('Invalid URL format') from exc
 

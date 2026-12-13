@@ -7,7 +7,7 @@ on the format a reader asks for.
 
 import json
 import re
-from datetime import timezone
+from datetime import UTC
 from html import unescape
 
 from feedgenerator import Atom1Feed, Enclosure, Rss201rev2Feed
@@ -102,7 +102,7 @@ def _json_item(entry):
     if summary:
         item['summary'] = summary
     if entry.get('pubdate'):
-        item['date_published'] = entry['pubdate'].astimezone(timezone.utc).isoformat()
+        item['date_published'] = entry['pubdate'].astimezone(UTC).isoformat()
     if entry.get('image'):
         item['image'] = entry['image']
         attachment = {

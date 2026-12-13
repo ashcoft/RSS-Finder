@@ -3,10 +3,10 @@
 import json
 import time
 
-import pol.feed as feed_module
 from lxml import etree
 from scrapy.selector import Selector
 
+import pol.feed as feed_module
 from pol.feed import Feed, _image_lengths
 
 PAGE = (

@@ -19,6 +19,7 @@ def test_log_module_imports():
 
 def test_snapshot_path_guard_rejects_traversal(tmp_path, monkeypatch):
     import frontend.frontend.settings as settings
+
     import frontend.frontend.setup_tool_ext as ext
 
     base = str(tmp_path)
@@ -50,6 +51,7 @@ def test_snapshot_path_guard_rejects_traversal(tmp_path, monkeypatch):
 
 def test_snapshot_path_guard_accepts_valid_name(tmp_path, monkeypatch):
     import frontend.frontend.settings as settings
+
     import frontend.frontend.setup_tool_ext as ext
 
     base = str(tmp_path)

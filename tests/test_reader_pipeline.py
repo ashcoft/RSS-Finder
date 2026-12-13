@@ -1,4 +1,5 @@
 import json
+from datetime import UTC
 
 import pytest
 
@@ -164,18 +165,18 @@ def test_process_falls_back_after_dead_advertised_feed(http_server):
 
 
 def _ordered_feed():
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     from pol.reader.model import Feed, Item
 
     feed = Feed(title='Ordered', url='https://example.com/feed')
     feed.items = [
         Item(title='old', link='https://example.com/old',
-             date=datetime(2026, 11, 20, 10, tzinfo=timezone.utc)),
+             date=datetime(2026, 11, 20, 10, tzinfo=UTC)),
         Item(title='new', link='https://example.com/new',
-             date=datetime(2026, 11, 21, 10, tzinfo=timezone.utc)),
+             date=datetime(2026, 11, 21, 10, tzinfo=UTC)),
         Item(title='middle', link='https://example.com/middle',
-             date=datetime(2026, 11, 20, 12, tzinfo=timezone.utc)),
+             date=datetime(2026, 11, 20, 12, tzinfo=UTC)),
     ]
     return feed
 
