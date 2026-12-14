@@ -12,7 +12,7 @@ python-dateutil==4.0.0
 six==1.17.0 # imported directly by pol/feed.py and pol/server.py; feedgenerator 2.x no longer pulls it in
 brotli==1.2.1
 # Optional reader dependencies: Redis cache and charset guessing.
-redis==8.2.0
+redis==8.2.1
 charset-normalizer==3.5.3
 sqlparse==0.6.1
 cssselect==1.6.0 # compat with parsel 1.5.0 (newer cssselect drops _unicode_safe_getattr)
