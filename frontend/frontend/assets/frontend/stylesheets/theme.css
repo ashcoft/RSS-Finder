@@ -267,6 +267,13 @@ pre {
     color: var(--text-muted);
 }
 
+/* Bootstrap drops the underline, which leaves the source link distinguishable
+   from the brand text by colour alone. Keep it underlined so it reads as a link
+   without relying on colour perception. */
+#footer .credit a {
+    text-decoration: underline;
+}
+
 .muted,
 .help-block,
 .help-inline {

@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% load i18n %}
 
+{# White-labelled page: no source-repository link here, see tests/test_reader_django.py #}
+{% block footer_source %}{% endblock %}
+
 {% block content %}
 <div class="page-header">
   <h1>{% trans "contact" %}</h1>

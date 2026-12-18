@@ -126,7 +126,13 @@
 </div>
 <div id="footer">
   <div class="container">
-    <p class="credit">{% trans "brand" %}</p>
+    <p class="credit">
+      {% trans "brand" %}
+      {% block footer_source %}
+        &middot;
+        <a href="https://github.com/ashcoft/rss-finder" target="_blank" rel="noopener noreferrer">GitHub</a>
+      {% endblock %}
+    </p>
   </div>
 </div>
   <script>
