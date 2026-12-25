@@ -24,6 +24,7 @@ from .jsonfeeds import Rules, parse_custom, rules_for_url
 from .model import Feed
 from .output import format_feed
 from .parse import absolutize, html_to_text, parse_feed, strip_links
+from .parse import page_image
 from .readability import extract
 from .urls import (
     clean_url,
@@ -286,6 +287,10 @@ def _fill_fulltext(feed, fetcher, options):
             article = extract(response.text, response.url)
         if article:
             item.content = article
+        if not item.images:
+            image = page_image(response.text, response.url)
+            if image:
+                item.images.append(image)
 
 
 def _resolve_links(feed, fetcher, options):

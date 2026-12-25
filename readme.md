@@ -18,6 +18,16 @@ It is a self-hosted generator based on
 page URL, pick the elements that make up a feed, and get a ready-to-use RSS
 feed. A live deployment is available at [rss.dony.me](https://rss.dony.me).
 
+## Item images
+
+A list page often paints its covers with JavaScript, so an image xpath picks
+nothing even though every article carries a social-card image. When an item has
+no image, the builder now fetches that item's own page and uses its
+`og:image` / `twitter:image` / `link rel=image_src` (the same helper the reader
+uses). It visits at most 12 items, stops after 20 s in total, ignores every
+failure, and never touches an item that already has an image. Set
+`POL_FILL_ITEM_IMAGES=0` to switch it off.
+
 ## Feed discovery before scraping
 
 When you open `/setup?url=…`, RSS Finder first asks the site whether it already
