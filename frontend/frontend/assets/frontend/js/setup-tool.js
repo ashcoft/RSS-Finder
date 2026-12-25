@@ -506,19 +506,63 @@ $(document).ready(function(){
    
     $('#create').click(onCreateButtonClick);
  
-    $('iframe').load(function(){
-        // init id2el
-        $('iframe').contents().find('*[tag-id]').each(function(){
-            id2el[$(this).attr('tag-id')] = this;
-        });
-        // attach iframe elements event handlers
-        $('iframe').contents().on('click', '*[tag-id]', onIframeElementClick);
-        $('iframe').contents().on('mouseenter mouseleave', '*[tag-id]', onIframeElementHover);
-		var iframe_window = $('iframe')[0].contentWindow;
-        iframeHtmlJson = iframe_window.html2json;
-		window.polSnapshotTime = iframe_window.snapshot_time;
+    var frameReady = false;
+
+    function setupMessage(text) {
+        var box = document.getElementById('setup-error');
+        if (!box) {
+            return;
+        }
+        box.style.display = 'block';
+        box.textContent = text;
+    }
+
+    function onIframeReady() {
+        if (frameReady) {
+            return;
+        }
+        // Pages whose own scripts rebuild the DOM break the injected helpers,
+        // and then jQuery's load() never fires. Without the finally below, the
+        // full page loader stays up and the setup page is a black screen with
+        // no explanation. Keep the loader exit unconditional.
+        try {
+            $('iframe').contents().find('*[tag-id]').each(function(){
+                id2el[$(this).attr('tag-id')] = this;
+            });
+            $('iframe').contents().on('click', '*[tag-id]', onIframeElementClick);
+            $('iframe').contents().on('mouseenter mouseleave', '*[tag-id]', onIframeElementHover);
+            var iframe_window = $('iframe')[0].contentWindow;
+            iframeHtmlJson = iframe_window.html2json;
+            window.polSnapshotTime = iframe_window.snapshot_time;
+            if (typeof iframeHtmlJson !== 'function') {
+                setupMessage('This page could not be prepared for picking: its scripts rebuild the page. Use another URL, or check whether the site already publishes a feed.');
+            }
+            frameReady = true;
+        } catch (err) {
+            if (window.console && console.warn) {
+                console.warn('setup: could not initialise the page picker', err);
+            }
+            setupMessage('This page could not be prepared for picking. Try another URL.');
+            frameReady = true;
+        } finally {
+            loader(false);
+        }
+    }
+
+    var frame = document.querySelector('iframe');
+    if (frame) {
+        // native listener first: jQuery 3 dropped $().load()
+        frame.addEventListener('load', onIframeReady);
+    }
+    $('iframe').load(onIframeReady);
+
+    window.setTimeout(function () {
+        if (frameReady) {
+            return;
+        }
+        setupMessage('This page is taking too long to prepare. Try another URL, or check whether the site already publishes a feed.');
         loader(false);
-    });
+    }, 20000);
 
     $('#st-title').tooltip('show');
 });
