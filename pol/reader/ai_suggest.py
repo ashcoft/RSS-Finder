@@ -127,8 +127,12 @@ def _post_json(url, payload, api_key='', timeout=DEFAULT_TIMEOUT):
     request.add_header('Accept', 'application/json')
     if api_key:
         request.add_header('Authorization', 'Bearer ' + api_key)
-    # nosec B310 - the scheme is validated to http(s) a few lines above
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    # An explicit opener instead of urlopen(): the scheme is validated above and
+    # only http(s) handlers are installed, so file:/ and custom schemes cannot be
+    # reached even if the configured base URL changes.
+    opener = urllib.request.build_opener(urllib.request.HTTPHandler,
+                                         urllib.request.HTTPSHandler)
+    with opener.open(request, timeout=timeout) as response:
         return json.loads(response.read().decode('utf-8', 'replace'))
 
 
