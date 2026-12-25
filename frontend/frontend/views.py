@@ -176,6 +176,7 @@ def setup(request):
                       'feed_id': feed.id if feed else None,
                       'setup_initial': setup_initial,
                       'discovered_feeds': discovery['feeds'],
+                      'discovery_fallback': discovery['fallback'],
                       'ai_suggestion': discovery['ai'],
                       'discovery_error': discovery['error'],
                   })

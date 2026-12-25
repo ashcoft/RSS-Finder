@@ -73,6 +73,15 @@
     </ul>
 </div>
 {% endif %}
+{% if discovery_fallback %}
+<div class="alert" id="discovery-fallback">
+    <strong>{% trans "No feed reachable here — try Google News" %}</strong>
+    <p>{{ discovery_fallback.reason }}</p>
+    <p><a href="{{ discovery_fallback.url }}" target="_blank" rel="noopener noreferrer">{{ discovery_fallback.title }}</a></p>
+    <code>{{ discovery_fallback.url }}</code>
+    <p style="margin: 8px 0 0">{% trans "That URL works for most sites behind a bot challenge. Paste it into an RSS reader to subscribe." %}</p>
+</div>
+{% endif %}
 {% if ai_suggestion %}
 <div class="alert" id="ai-feed-hint">
     <strong>{% trans "AI hint" %}</strong>
