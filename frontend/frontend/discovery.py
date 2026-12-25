@@ -11,12 +11,21 @@ setup page from rendering.
 
 from __future__ import annotations
 
+import os
+import sys
 from urllib.parse import quote, urlsplit
 
-from pol.reader.ai_suggest import config as ai_config
-from pol.reader.ai_suggest import suggest
-from pol.reader.discover import find_feeds
-from pol.reader.http import Fetcher
+# Django runs from /app/frontend, so the project root (which holds ``pol``) is not
+# on sys.path at import time. Without this the module fails to import during
+# ``manage.py check`` and the container crash-loops.
+_PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+if _PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, _PROJECT_ROOT)
+
+from pol.reader.ai_suggest import config as ai_config  # noqa: E402
+from pol.reader.ai_suggest import suggest  # noqa: E402
+from pol.reader.discover import find_feeds  # noqa: E402
+from pol.reader.http import Fetcher  # noqa: E402
 
 FETCH_TIMEOUT = 8
 MAX_SIZE = 2 * 1024 * 1024
