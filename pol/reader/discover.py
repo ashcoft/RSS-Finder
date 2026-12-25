@@ -214,3 +214,14 @@ def find_feeds(url, fetcher=None, verify=True, limit=10):
             verified + _verify(root_candidates(response.url), fetcher,
                                limit - len(verified)))
     return verified[:limit]
+
+def find_feeds_without_page(url, fetcher=None, limit=10):
+    """Probe the well-known feed paths without fetching the page first.
+
+    ``find_feeds`` stops when the page itself answers 403/429/5xx, which is what
+    a bot challenge returns, even though the site's feed endpoint is usually
+    still served. This pass keeps the motivating case working.
+    """
+    fetcher = fetcher or Fetcher()
+    url = normalize_url(url)
+    return _verify(common_candidates(url), fetcher, limit)

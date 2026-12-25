@@ -506,19 +506,102 @@ $(document).ready(function(){
    
     $('#create').click(onCreateButtonClick);
  
-    $('iframe').load(function(){
-        // init id2el
-        $('iframe').contents().find('*[tag-id]').each(function(){
-            id2el[$(this).attr('tag-id')] = this;
-        });
-        // attach iframe elements event handlers
-        $('iframe').contents().on('click', '*[tag-id]', onIframeElementClick);
-        $('iframe').contents().on('mouseenter mouseleave', '*[tag-id]', onIframeElementHover);
-		var iframe_window = $('iframe')[0].contentWindow;
-        iframeHtmlJson = iframe_window.html2json;
-		window.polSnapshotTime = iframe_window.snapshot_time;
+    var frameReady = false;
+
+    function setupMessage(text) {
+        var box = document.getElementById('setup-error');
+        if (!box) {
+            return;
+        }
+        box.style.display = 'block';
+        box.textContent = text;
+    }
+
+    function clearMessage() {
+        var box = document.getElementById('setup-error');
+        if (box) {
+            box.style.display = 'none';
+            box.textContent = '';
+        }
+    }
+
+    // Many sites paint covers with JavaScript: every <img> in the snapshot then
+    // holds a 1x1 transparent gif, so nothing appears in the image picker.
+    function hintIfImagesAreInjected() {
+        try {
+            var doc = $('iframe')[0].contentDocument;
+            if (!doc) { return; }
+            var imgs = doc.getElementsByTagName('img');
+            if (!imgs.length) { return; }
+            var real = 0;
+            for (var i = 0; i < imgs.length; i++) {
+                var src = imgs[i].getAttribute('src') || '';
+                if (src && src.indexOf('data:') !== 0) { real++; }
+            }
+            if (real === 0) {
+                setupMessage('Images on this page are injected by JavaScript ('
+                    + imgs.length + ' placeholders found). Pick title/link/date — '
+                    + 'the feed attaches each article\'s og:image automatically.');
+            }
+        } catch { /* cross-document access can fail, the hint is optional */ }
+    }
+
+    function onIframeReady() {
+        if (frameReady) {
+            return;
+        }
+        // Pages whose own scripts rebuild the DOM break the injected helpers,
+        // and then jQuery's load() never fires. Without the finally below, the
+        // full page loader stays up and the setup page is a black screen with
+        // no explanation. Keep the loader exit unconditional.
+        try {
+            $('iframe').contents().find('*[tag-id]').each(function(){
+                id2el[$(this).attr('tag-id')] = this;
+            });
+            $('iframe').contents().on('click', '*[tag-id]', onIframeElementClick);
+            $('iframe').contents().on('mouseenter mouseleave', '*[tag-id]', onIframeElementHover);
+            var iframe_window = $('iframe')[0].contentWindow;
+            iframeHtmlJson = iframe_window.html2json;
+            window.polSnapshotTime = iframe_window.snapshot_time;
+            if (!iframeHtmlJson) {
+                setupMessage('This page could not be prepared for picking: its scripts rebuild the page. Use another URL, or check whether the site already publishes a feed.');
+            } else {
+                clearMessage();
+                hintIfImagesAreInjected();
+            }
+            frameReady = true;
+        } catch (err) {
+            if (window.console && console.warn) {
+                console.warn('setup: could not initialise the page picker', err);
+            }
+            setupMessage('This page could not be prepared for picking. Try another URL.');
+            frameReady = true;
+        } finally {
+            loader(false);
+        }
+    }
+
+    var frame = document.querySelector('iframe');
+    if (frame) {
+        // native listener first: jQuery 3 dropped $().load()
+        frame.addEventListener('load', onIframeReady);
+        // A fast page can finish before this runs; the snapshot is already there.
+        try {
+            if (frame.contentDocument && frame.contentDocument.readyState === 'complete'
+                    && frame.contentWindow && frame.contentWindow.html2json) {
+                onIframeReady();
+            }
+        } catch { /* not ready yet, the load listener will fire */ }
+    }
+    $('iframe').load(onIframeReady);
+
+    window.setTimeout(function () {
+        if (frameReady) {
+            return;
+        }
+        setupMessage('This page is taking too long to prepare. Try another URL, or check whether the site already publishes a feed.');
         loader(false);
-    });
+    }, 20000);
 
     $('#st-title').tooltip('show');
 });

@@ -291,6 +291,14 @@ def _usable_image_url(value):
     return value.lower().startswith(('http://', 'https://'))
 
 
+def safe_page_image(html_text, base_url=''):
+    """page_image() that never raises: malformed metadata must not break a feed."""
+    try:
+        return page_image(html_text, base_url)
+    except Exception:  # noqa: BLE001 - bad URL, malformed markup
+        return ''
+
+
 def page_image(html_text, base_url=''):
     """Lead image for an article page, preferring social-card metadata."""
     if not html_text:
