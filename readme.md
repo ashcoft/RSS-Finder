@@ -18,6 +18,29 @@ It is a self-hosted generator based on
 page URL, pick the elements that make up a feed, and get a ready-to-use RSS
 feed. A live deployment is available at [rss.dony.me](https://rss.dony.me).
 
+## Feed discovery before scraping
+
+When you open `/setup?url=…`, RSS Finder first asks the site whether it already
+publishes a feed: it reads `<link rel="alternate">` tags, feed-looking anchors,
+`robots.txt` sitemaps and the well-known paths (`/feed`, `/rss`, `/rss.xml`,
+`/atom.xml`, …), then verifies every candidate by parsing it. If a feed is
+found, the setup page offers it instead of asking you to pick elements — the
+right outcome for sites that gate HTML behind a bot wall but keep `/feed` open.
+
+If the page is readable and no feed exists, an optional model call can propose
+feed URLs, CSS selectors for the article list, and a one-line explanation. It is
+off unless configured, and a failure never blocks the page:
+
+```ini
+AI_FEED_BASE_URL=https://your-router/v1   # OpenAI-compatible base URL
+AI_FEED_MODEL=your-model
+AI_FEED_API_KEY=…                         # optional
+AI_FEED_TIMEOUT=20                        # optional, seconds
+```
+
+Only a structural excerpt of the page is sent (tags, attributes and short
+labels; scripts, styles and body text are dropped), never cookies or headers.
+
 ## Repository layout
 
 ```

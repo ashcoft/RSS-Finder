@@ -29,6 +29,7 @@ from .models import Feed, FeedField, Field
 from .settings import DOWNLOADER_PAGE_URL, FEED_PAGE_URL
 from .setup_tool import build_xpathes_for_items, get_selection_tag_ids
 from .urlutils import normalize_discovery_url as _normalize_discovery_url
+from .discovery import discover_for_setup
 
 DOWNLOADER_BASE_URL = getattr(frontend_settings, 'DOWNLOADER_BASE_URL', 'http://127.0.0.1:1234')
 
@@ -166,12 +167,17 @@ def setup(request):
         }
 
     external_page_url = DOWNLOADER_PAGE_URL + urllib.parse.quote(url, safe='')
+    # Many sites already publish a feed; offering it beats hand-picking selectors.
+    discovery = discover_for_setup(url)
     return render(request, 'frontend/setup.html',
                   {
                       'external_page_url': external_page_url,
                       'page_url': url,
                       'feed_id': feed.id if feed else None,
                       'setup_initial': setup_initial,
+                      'discovered_feeds': discovery['feeds'],
+                      'ai_suggestion': discovery['ai'],
+                      'discovery_error': discovery['error'],
                   })
 
 
