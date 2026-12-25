@@ -70,10 +70,17 @@ def test_ai_disabled_by_default(monkeypatch):
     assert called == []
 
 
-def test_google_news_feed_uses_the_indonesian_locale():
-    url = discovery.google_news_feed('https://www.bisnis.com/')
-    assert url.startswith('https://news.google.com/rss/search?q=site%3Awww.bisnis.com')
+def test_google_news_feed_uses_the_locale_of_an_indonesian_tld():
+    url = discovery.google_news_feed('https://www.kompas.co.id/')
+    assert url.startswith('https://news.google.com/rss/search?q=site%3Awww.kompas.co.id')
     assert 'hl=id' in url and 'gl=ID' in url and 'ceid=ID:id' in url
+
+
+def test_google_news_feed_keeps_a_dotcom_on_the_default_locale():
+    # bisnis.com is Indonesian but the TLD says nothing, so default to en-US;
+    # the reader can still read the Indonesian items.
+    url = discovery.google_news_feed('https://www.bisnis.com/')
+    assert 'site%3Awww.bisnis.com' in url and 'hl=en-US' in url
 
 
 def test_google_news_feed_defaults_to_us_english():
