@@ -59,7 +59,7 @@ def google_news_feed(url):
     if not host or host.startswith('news.google.') or '.' not in host:
         return ''
     hl, gl = _region(host)
-    lang = hl.split('-')[0]
+    lang = hl.split('-', maxsplit=1)[0]
     query = quote('site:%s' % host, safe='')
     return GOOGLE_NEWS.format(query=query, hl=hl, gl=gl, ceid='%s:%s' % (gl, lang))
 
