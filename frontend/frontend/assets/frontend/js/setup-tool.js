@@ -543,7 +543,7 @@ $(document).ready(function(){
                     + imgs.length + ' placeholders found). Pick title/link/date — '
                     + 'the feed attaches each article\'s og:image automatically.');
             }
-        } catch (e) { /* cross-document access can fail, the hint is optional */ }
+        } catch { /* cross-document access can fail, the hint is optional */ }
     }
 
     function onIframeReady() {
@@ -591,7 +591,7 @@ $(document).ready(function(){
                     && frame.contentWindow && frame.contentWindow.html2json) {
                 onIframeReady();
             }
-        } catch (e) { /* not ready yet, the load listener will fire */ }
+        } catch { /* not ready yet, the load listener will fire */ }
     }
     $('iframe').load(onIframeReady);
 
