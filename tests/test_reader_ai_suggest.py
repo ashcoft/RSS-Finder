@@ -80,3 +80,31 @@ def test_suggest_ignores_empty_result():
 
     assert ai_suggest.suggest('https://example.com/', '<html></html>',
                              config_override=ai_suggest.config(ENABLED), post=post) is None
+
+
+def test_as_dict_returns_selectors_as_pairs():
+    suggestion = ai_suggest.Suggestion(feeds=[{'url': 'https://x/feed', 'title': 'F'}],
+                                       selectors={'items': '//div', 'link': './/a/@href'},
+                                       explanation='hint')
+    data = suggestion.as_dict()
+    assert data['selectors'] == [{'name': 'items', 'value': '//div'},
+                                 {'name': 'link', 'value': './/a/@href'}]
+    assert data['feeds'][0]['url'] == 'https://x/feed'
+
+
+def test_public_url_drops_credentials_and_query():
+    assert ai_suggest.public_url('https://u:p@example.com/a/b?token=secret#frag') \
+        == 'https://example.com/a/b'
+    assert ai_suggest.public_url('https://example.com/') == 'https://example.com/'
+
+
+def test_structure_excerpt_drops_hidden_inputs_and_attribute_values():
+    html = ('<html><body><form><input type="hidden" name="csrf" value="tok123">'
+            '</form><div class="card" data-token="secret" style="color:red">'
+            '<a href="/p/1?token=abc">Title</a></div></body></html>')
+    excerpt = ai_suggest.structure_excerpt(html)
+    assert 'tok123' not in excerpt
+    assert 'secret' not in excerpt
+    assert 'token=abc' not in excerpt
+    assert '<input' not in excerpt and '<form' not in excerpt
+    assert 'class="card"' in excerpt and 'href="/p/1"' in excerpt

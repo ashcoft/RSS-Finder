@@ -18,6 +18,7 @@ import re
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
+from urllib.parse import urlsplit, urlunsplit
 
 MAX_EXCERPT = 12000
 DEFAULT_TIMEOUT = 20
@@ -29,8 +30,9 @@ SYSTEM_PROMPT = (
     '"explanation": "..."}. '
     'feeds holds absolute http(s) feed URLs you are confident about, at most five. '
     'If no feed exists, leave feeds empty and use selectors to describe the '
-    'article list, for example {"item": "div.story", "link": "h2 a", '
-    '"title": "h2 a", "date": "time"}. '
+    'article list as XPath 1.0 expressions (the editor evaluates XPath), for '
+    'example {"item": "//div[@class=\'story\']", "link": ".//h2/a/@href", '
+    '"title": ".//h2/a/text()"}. '
     'Never invent a URL. Keep explanation under 200 characters.'
 )
 
@@ -44,9 +46,12 @@ class Suggestion:
     explanation: str = ''
 
     def as_dict(self):
+        # selectors travel as a list of {name, value}: a dict key called
+        # "items" would shadow dict.items() in a Django template loop.
         return {
             'feeds': list(self.feeds),
-            'selectors': dict(self.selectors),
+            'selectors': [{'name': name, 'value': value}
+                          for name, value in self.selectors.items()],
             'explanation': self.explanation,
         }
 
@@ -74,11 +79,39 @@ def enabled(environ=None):
     return config(environ)['enabled']
 
 
+KEPT_ATTRS = ('class', 'id', 'rel', 'type', 'property', 'name', 'href', 'src')
+
+
+def _safe_tag(match):
+    """Rebuild one tag with structural attributes only, values from URLs trimmed."""
+    tag = match.group(0)
+    name = match.group(1).lower()
+    if name in ('script', 'style', 'noscript', 'template', 'input', 'form'):
+        return ''
+    kept = []
+    for attr in re.finditer(r'([a-zA-Z-]+)\s*=\s*("([^"]*)"|\'([^\']*)\')', tag):
+        key = attr.group(1).lower()
+        if key not in KEPT_ATTRS:
+            continue
+        value = attr.group(3) if attr.group(3) is not None else attr.group(4)
+        if key in ('href', 'src'):
+            value = value.split('?', 1)[0].split('#', 1)[0]
+        kept.append('%s="%s"' % (key, value[:120]))
+    return '<%s %s>' % (name, ' '.join(kept)) if kept else '<%s>' % name
+
+
 def structure_excerpt(html_text, limit=MAX_EXCERPT):
-    """Keep the tag skeleton and short labels, drop script/style bodies and prose."""
+    """Keep the tag skeleton and short labels; drop bodies, prose and values.
+
+    Attribute values are a leak channel (hidden inputs, signed URLs, tokens), so
+    only the structural attributes in ``KEPT_ATTRS`` survive, with query strings
+    and fragments stripped.
+    """
     if not html_text:
         return ''
     text = re.sub(r'(?is)<(script|style|noscript|template)\b[^>]*>.*?</\1>', ' ', html_text)
+    text = re.sub(r'(?s)<!--.*?-->', ' ', text)
+    text = re.sub(r'<\s*([a-zA-Z0-9]+)((?:\s+[^<>]*)?)\s*/?>', _safe_tag, text)
     text = re.sub(r'(?s)>[^<]{40,}<', '><', text)
     text = re.sub(r'\s+', ' ', text)
     return text[:limit]
@@ -86,6 +119,8 @@ def structure_excerpt(html_text, limit=MAX_EXCERPT):
 
 def _post_json(url, payload, api_key='', timeout=DEFAULT_TIMEOUT):
     """POST JSON and return the decoded response. Raises on any failure."""
+    if not url.lower().startswith(('http://', 'https://')):
+        raise ValueError('AI_FEED_BASE_URL must be http(s)')
     data = json.dumps(payload).encode('utf-8')
     request = urllib.request.Request(url, data=data, method='POST')
     request.add_header('Content-Type', 'application/json')
@@ -94,6 +129,14 @@ def _post_json(url, payload, api_key='', timeout=DEFAULT_TIMEOUT):
         request.add_header('Authorization', 'Bearer ' + api_key)
     with urllib.request.urlopen(request, timeout=timeout) as response:
         return json.loads(response.read().decode('utf-8', 'replace'))
+
+
+def public_url(url):
+    """The URL without userinfo, query or fragment (they can carry secrets)."""
+    parts = urlsplit(url)
+    host = parts.hostname or ''
+    netloc = host if not parts.port else '%s:%d' % (host, parts.port)
+    return urlunsplit((parts.scheme, netloc, parts.path, '', ''))
 
 
 def _extract_json(content):
@@ -155,7 +198,8 @@ def suggest(url, html_text, config_override=None, post=None):
         'temperature': 0,
         'messages': [
             {'role': 'system', 'content': SYSTEM_PROMPT},
-            {'role': 'user', 'content': 'Page: %s\n\nHTML structure:\n%s' % (url, excerpt)},
+            {'role': 'user', 'content': 'Page: %s\n\nHTML structure:\n%s'
+                                         % (public_url(url), excerpt)},
         ],
     }
     poster = post or _post_json

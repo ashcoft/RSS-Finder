@@ -168,7 +168,11 @@ def setup(request):
 
     external_page_url = DOWNLOADER_PAGE_URL + urllib.parse.quote(url, safe='')
     # Many sites already publish a feed; offering it beats hand-picking selectors.
-    discovery = discover_for_setup(url)
+    # Editing an existing feed keeps its selectors, and anonymous visitors must
+    # not be able to spend model calls, so discovery is skipped there.
+    discovery = (discover_for_setup(url, want_ai=request.user.is_authenticated)
+                 if feed is None else
+                 {'feeds': [], 'fallback': None, 'ai': None})
     return render(request, 'frontend/setup.html',
                   {
                       'external_page_url': external_page_url,
@@ -178,7 +182,6 @@ def setup(request):
                       'discovered_feeds': discovery['feeds'],
                       'discovery_fallback': discovery['fallback'],
                       'ai_suggestion': discovery['ai'],
-                      'discovery_error': discovery['error'],
                   })
 
 

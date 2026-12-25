@@ -517,6 +517,35 @@ $(document).ready(function(){
         box.textContent = text;
     }
 
+    function clearMessage() {
+        var box = document.getElementById('setup-error');
+        if (box) {
+            box.style.display = 'none';
+            box.textContent = '';
+        }
+    }
+
+    // Many sites paint covers with JavaScript: every <img> in the snapshot then
+    // holds a 1x1 transparent gif, so nothing appears in the image picker.
+    function hintIfImagesAreInjected() {
+        try {
+            var doc = $('iframe')[0].contentDocument;
+            if (!doc) { return; }
+            var imgs = doc.getElementsByTagName('img');
+            if (!imgs.length) { return; }
+            var real = 0;
+            for (var i = 0; i < imgs.length; i++) {
+                var src = imgs[i].getAttribute('src') || '';
+                if (src && src.indexOf('data:') !== 0) { real++; }
+            }
+            if (real === 0) {
+                setupMessage('Images on this page are injected by JavaScript ('
+                    + imgs.length + ' placeholders found). Pick title/link/date — '
+                    + 'the feed attaches each article\'s og:image automatically.');
+            }
+        } catch (e) { /* cross-document access can fail, the hint is optional */ }
+    }
+
     function onIframeReady() {
         if (frameReady) {
             return;
@@ -534,8 +563,11 @@ $(document).ready(function(){
             var iframe_window = $('iframe')[0].contentWindow;
             iframeHtmlJson = iframe_window.html2json;
             window.polSnapshotTime = iframe_window.snapshot_time;
-            if (typeof iframeHtmlJson !== 'function') {
+            if (!iframeHtmlJson) {
                 setupMessage('This page could not be prepared for picking: its scripts rebuild the page. Use another URL, or check whether the site already publishes a feed.');
+            } else {
+                clearMessage();
+                hintIfImagesAreInjected();
             }
             frameReady = true;
         } catch (err) {
@@ -553,6 +585,13 @@ $(document).ready(function(){
     if (frame) {
         // native listener first: jQuery 3 dropped $().load()
         frame.addEventListener('load', onIframeReady);
+        // A fast page can finish before this runs; the snapshot is already there.
+        try {
+            if (frame.contentDocument && frame.contentDocument.readyState === 'complete'
+                    && frame.contentWindow && frame.contentWindow.html2json) {
+                onIframeReady();
+            }
+        } catch (e) { /* not ready yet, the load listener will fire */ }
     }
     $('iframe').load(onIframeReady);
 

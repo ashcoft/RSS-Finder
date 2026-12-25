@@ -1,101 +1,97 @@
-"""Tests for filling a missing feed-item image from the item's own page."""
+"""Tests for the non-blocking item image filler (cache + queue, never waits)."""
 
 import pytest
 
 from pol import itemimage
 
 
-class _Response:
-    ok = True
-    is_html = True
-
-    def __init__(self, text, url='https://example.com/a'):
-        self.text = text
-        self.url = url
-
-
-class _Fetcher:
-    def __init__(self, pages=None, boom=None):
-        self.pages = pages or {}
-        self.boom = boom
-        self.calls = []
-
-    def fetch(self, url, **kwargs):
-        self.calls.append(url)
-        if self.boom:
-            raise self.boom
-        page = self.pages.get(url)
-        return _Response(page, url) if page else None
-
-
 @pytest.fixture(autouse=True)
-def _defaults(monkeypatch):
+def _clean(monkeypatch):
     monkeypatch.delenv('POL_FILL_ITEM_IMAGES', raising=False)
+    itemimage.clear_cache()
+    yield
+    itemimage.clear_cache()
 
 
-def test_fills_the_missing_image_from_the_item_page():
-    html = '<html><head><meta property="og:image" content="/cover.jpg"></head></html>'
-    fetcher = _Fetcher({'https://example.com/a': html})
-    items = [{'title': 'A', 'link': 'https://example.com/a'}]
+def test_a_cached_image_is_applied_immediately(monkeypatch):
+    itemimage._CACHE['https://example.com/a'] = ('https://example.com/c.jpg', 9e18)
+    items = [{'link': 'https://example.com/a'}]
 
-    itemimage.fill_item_images(items, fetcher=fetcher)
+    itemimage.fill_item_images(items)
 
-    assert items[0]['image'] == 'https://example.com/cover.jpg'
-    assert fetcher.calls == ['https://example.com/a']
+    assert items[0]['image'] == 'https://example.com/c.jpg'
 
 
-def test_keeps_items_without_any_image():
-    fetcher = _Fetcher({'https://example.com/a': '<html><body>no image here</body></html>'})
-    items = [{'title': 'A', 'link': 'https://example.com/a'}]
+def test_a_missing_image_is_queued_not_fetched_inline(monkeypatch):
+    queued = []
+    monkeypatch.setattr(itemimage, '_EXECUTOR', type('E', (), {
+        'submit': staticmethod(lambda fn, url: queued.append(url))})())
 
-    itemimage.fill_item_images(items, fetcher=fetcher)
+    items = [{'link': 'https://example.com/a'}]
+    itemimage.fill_item_images(items)
 
-    assert 'image' not in items[0]
-
-
-def test_does_not_fetch_when_the_item_already_has_an_image():
-    fetcher = _Fetcher()
-    items = [{'link': 'https://example.com/a', 'image': 'https://example.com/x.jpg'}]
-
-    itemimage.fill_item_images(items, fetcher=fetcher)
-
-    assert items[0]['image'] == 'https://example.com/x.jpg'
-    assert fetcher.calls == []
+    assert queued == ['https://example.com/a']
+    assert 'image' not in items[0]          # never blocks the feed build
 
 
-def test_a_failing_fetch_leaves_the_item_untouched():
-    fetcher = _Fetcher(boom=TimeoutError('slow site'))
-    items = [{'title': 'A', 'link': 'https://example.com/a'}]
+def test_items_with_an_image_or_a_non_http_link_are_ignored(monkeypatch):
+    queued = []
+    monkeypatch.setattr(itemimage, '_EXECUTOR', type('E', (), {
+        'submit': staticmethod(lambda fn, url: queued.append(url))})())
 
-    itemimage.fill_item_images(items, fetcher=fetcher)
+    items = [{'link': 'https://example.com/a', 'image': 'https://example.com/x.jpg'},
+             {'link': 'mailto:a@example.com'},
+             {'link': '/relative'}]
+    itemimage.fill_item_images(items)
 
-    assert 'image' not in items[0]
-
-
-def test_non_http_links_are_skipped():
-    fetcher = _Fetcher()
-    items = [{'link': 'mailto:a@example.com'}, {'link': 'javascript:void(0)'}]
-
-    itemimage.fill_item_images(items, fetcher=fetcher)
-
-    assert fetcher.calls == []
+    assert queued == []
 
 
-def test_lookup_count_is_capped():
-    fetcher = _Fetcher()
-    items = [{'link': 'https://example.com/%d' % i} for i in range(40)]
+def test_lookups_are_capped(monkeypatch):
+    queued = []
+    monkeypatch.setattr(itemimage, '_EXECUTOR', type('E', (), {
+        'submit': staticmethod(lambda fn, url: queued.append(url))})())
+    monkeypatch.setattr(itemimage, 'MAX_INFLIGHT', 100)
 
-    itemimage.fill_item_images(items, fetcher=fetcher)
+    items = [{'link': 'https://example.com/%d' % i} for i in range(30)]
+    itemimage.fill_item_images(items, max_lookups=5)
 
-    assert len(fetcher.calls) <= 12
+    assert len(queued) == 5
 
 
 def test_can_be_switched_off(monkeypatch):
     monkeypatch.setenv('POL_FILL_ITEM_IMAGES', '0')
-    fetcher = _Fetcher({'https://example.com/a': '<meta property="og:image" content="/c.jpg">'})
-    items = [{'link': 'https://example.com/a'}]
+    queued = []
+    monkeypatch.setattr(itemimage, '_EXECUTOR', type('E', (), {
+        'submit': staticmethod(lambda fn, url: queued.append(url))})())
 
-    itemimage.fill_item_images(items, fetcher=fetcher)
+    itemimage.fill_item_images([{'link': 'https://example.com/a'}])
 
-    assert 'image' not in items[0]
-    assert fetcher.calls == []
+    assert queued == []
+
+
+def test_safe_page_image_never_raises():
+    assert itemimage.safe_page_image(None, '') == ''
+    assert itemimage.safe_page_image('<meta property="og:image" content="http://[bad">', 'https://x/') == ''
+
+
+def test_a_lookup_stores_the_image(monkeypatch):
+    class _Resp:
+        ok = True
+        is_html = True
+        url = 'https://example.com/a'
+        text = '<meta property="og:image" content="/cover.jpg">'
+
+    class _Fetcher:
+        def __init__(self, **kwargs):
+            pass
+
+        def fetch(self, url, **kwargs):
+            return _Resp()
+
+    import pol.reader.http as http
+    monkeypatch.setattr(http, 'Fetcher', _Fetcher)
+
+    itemimage._lookup('https://example.com/a')
+
+    assert itemimage._cached('https://example.com/a') == 'https://example.com/cover.jpg'

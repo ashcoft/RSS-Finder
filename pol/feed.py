@@ -29,9 +29,6 @@ log = Logger()
 
 # Covers on a list page are often painted by JavaScript, so the picked image
 # xpath finds nothing. Fall back to each item's own page (social-card image).
-MAX_IMAGE_LOOKUPS = 12
-IMAGE_LOOKUP_TIMEOUT = 5
-IMAGE_LOOKUP_BUDGET = 20.0
 
 
 def _fingerprint(*parts):
@@ -465,10 +462,10 @@ class Feed:
 
     IMAGE_ATTRIBUTES = ('data-src', 'data-original', 'data-lazy-src', 'src')
 
-    def _fill_item_images(self, items, feed_config, fetcher=None):
+    def _fill_item_images(self, items, feed_config):
         """Give items an image when their own page has one (see pol.itemimage)."""
         del feed_config  # the xpath already ran; this only fills the gaps
-        return fill_item_images(items, fetcher=fetcher)
+        return fill_item_images(items)
 
     def _extract_image(self, node, xpath):
         matches = node.xpath(xpath)

@@ -5,6 +5,7 @@ from pol.reader.discover import FeedRef
 
 
 class _Page:
+    ok = True
     is_html = True
     text = '<html><body><div class="story"></div></body></html>'
 
@@ -35,15 +36,22 @@ def test_existing_feed_short_circuits_the_builder(monkeypatch):
     assert called == []          # no model call when a feed was found
 
 
-def test_discovery_failure_is_reported_not_raised(monkeypatch):
-    def boom(*args, **kwargs):
-        raise RuntimeError('403 from the site')
+def test_a_blocked_page_still_probes_the_well_known_paths(monkeypatch):
+    """The motivating case: the homepage is 403 but /feed answers."""
+    def blocked(*args, **kwargs):
+        raise RuntimeError('403 from the page')
 
-    monkeypatch.setattr(discovery, 'find_feeds', boom)
+    refs = [FeedRef(title='WorthPoint', url='https://example.com/feed')]
+    monkeypatch.setattr(discovery, 'find_feeds', blocked)
+    monkeypatch.setattr(discovery, 'find_feeds_without_page', lambda *a, **k: refs)
+
     result = discovery.discover_for_setup('https://example.com/', fetcher=_Fetcher(None),
                                           want_ai=False)
-    assert result['feeds'] == []
-    assert '403' in (result['error'] or '')
+
+    assert result['feeds'] == [{'title': 'WorthPoint',
+                                'url': 'https://example.com/feed',
+                                'type': ''}]
+    assert result['fallback'] is None
 
 
 def test_ai_is_used_only_when_nothing_else_found(monkeypatch):
@@ -72,7 +80,7 @@ def test_ai_disabled_by_default(monkeypatch):
 
 def test_google_news_feed_uses_the_locale_of_an_indonesian_tld():
     url = discovery.google_news_feed('https://www.kompas.co.id/')
-    assert url.startswith('https://news.google.com/rss/search?q=site%3Awww.kompas.co.id')
+    assert url.startswith('https://news.google.com/rss/search?q=site%3Akompas.co.id')
     assert 'hl=id' in url and 'gl=ID' in url and 'ceid=ID:id' in url
 
 
@@ -80,13 +88,13 @@ def test_google_news_feed_keeps_a_dotcom_on_the_default_locale():
     # bisnis.com is Indonesian but the TLD says nothing, so default to en-US;
     # the reader can still read the Indonesian items.
     url = discovery.google_news_feed('https://www.bisnis.com/')
-    assert 'site%3Awww.bisnis.com' in url and 'hl=en-US' in url
+    assert 'site%3Abisnis.com' in url and 'hl=en-US' in url
 
 
 def test_google_news_feed_defaults_to_us_english():
     url = discovery.google_news_feed('https://www.janes.com/defence-intelligence-insights')
     assert 'hl=en-US' in url and 'gl=US' in url and 'ceid=US:en' in url
-    assert 'site%3Awww.janes.com' in url
+    assert 'site%3Ajanes.com' in url
 
 
 def test_google_news_feed_is_not_built_for_google_or_bare_hosts():
@@ -99,12 +107,13 @@ def test_fallback_offered_when_the_page_cannot_be_fetched(monkeypatch):
         raise RuntimeError('502 from the bot challenge')
 
     monkeypatch.setattr(discovery, 'find_feeds', boom)
+    monkeypatch.setattr(discovery, 'find_feeds_without_page', boom)
     result = discovery.discover_for_setup('https://www.bisnis.com/', fetcher=_Fetcher(None),
                                           want_ai=False)
     assert result['feeds'] == []
     assert result['fallback']['url'].startswith('https://news.google.com/rss/search')
-    assert 'site%3Awww.bisnis.com' in result['fallback']['url']
-    assert 'could not be fetched' in result['fallback']['reason']
+    assert 'site%3Abisnis.com' in result['fallback']['url']
+    assert 'could not be read' in result['fallback']['reason']
 
 
 def test_fallback_offered_when_the_site_has_no_feed(monkeypatch):

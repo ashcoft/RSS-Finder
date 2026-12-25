@@ -62,7 +62,7 @@
 <div id="loader-bg"><div id="loader"></div></div>
 <div class="alert alert-error" id="setup-error" style="display: none"></div>
 {% if discovered_feeds %}
-<div class="alert alert-info" id="discovered-feeds">
+<div class="alert alert-info" id="discovered-feeds" style="position: relative; z-index: 2000">
     <strong>{% trans "This site already publishes a feed." %}</strong>
     {% trans "You can add one of these URLs instead of picking elements here:" %}
     <ul style="margin: 8px 0 0">
@@ -74,7 +74,7 @@
 </div>
 {% endif %}
 {% if discovery_fallback %}
-<div class="alert" id="discovery-fallback">
+<div class="alert" id="discovery-fallback" style="position: relative; z-index: 2000">
     <strong>{% trans "No feed reachable here — try Google News" %}</strong>
     <p>{{ discovery_fallback.reason }}</p>
     <p><a href="{{ discovery_fallback.url }}" target="_blank" rel="noopener noreferrer">{{ discovery_fallback.title }}</a></p>
@@ -95,10 +95,10 @@
     </ul>
     {% endif %}
     {% if ai_suggestion.selectors %}
-    <p style="margin: 8px 0 0">{% trans "Suggested selectors:" %}</p>
+    <p style="margin: 8px 0 0">{% trans "Suggested selectors (XPath):" %}</p>
     <ul style="margin: 0">
-        {% for name, selector in ai_suggestion.selectors.items %}
-        <li><code>{{ name }}: {{ selector }}</code></li>
+        {% for sel in ai_suggestion.selectors %}
+        <li><code>{{ sel.name }}: {{ sel.value }}</code></li>
         {% endfor %}
     </ul>
     {% endif %}
