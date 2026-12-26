@@ -753,3 +753,32 @@ body.feed-preview-open {
 .cap-center .help-block {
     text-align: center;
 }
+
+/* Selector mode: the four field buttons report their state here. The theme
+   repaints .btn (and only .btn-primary), which left the stock btn-info on
+   description, date and image invisible in both themes. */
+#st-clicker .btn.is-selecting {
+    background: var(--link, #2563eb);
+    border-color: var(--link, #2563eb);
+    color: #ffeb0d;
+}
+
+#st-clicker .btn.is-selected {
+    background: #15803d;
+    border-color: #15803d;
+    color: #ffffff;
+}
+
+#st-clicker .btn.is-selecting:hover,
+#st-clicker .btn.is-selecting:focus {
+    background: var(--link-hover, #1d4ed8);
+    border-color: var(--link-hover, #1d4ed8);
+    color: #ffeb0d;
+}
+
+#st-clicker .btn.is-selected:hover,
+#st-clicker .btn.is-selected:focus {
+    background: #166534;
+    border-color: #166534;
+    color: #ffffff;
+}
