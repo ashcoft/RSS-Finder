@@ -77,6 +77,11 @@ class ReaderEndpoints:
         self.block_private_hosts = block_private_hosts
         store = make_cache(cache_backend, directory=cache_dir, url=redis_url)
         self.http_cache = HttpCache(store, ttl=cache_ttl)
+        # The image lookups run on their own worker; give them the same SSRF
+        # policy as the fetcher this endpoint hands out.
+        from ..itemimage import configure as configure_item_images
+        configure_item_images(allow_private if allow_private is not None
+                              else (not block_private_hosts))
 
     def handles(self, path):
         return path in _PATHS
@@ -238,6 +243,7 @@ class ReaderEndpoints:
             return self._error(request, 400, 'URL is required', json_body=True)
         options = self._options(request)
         options.fulltext = False
+        options.fill_images = False      # attached from the cache below instead
         options.proxy = True
         options.format = 'json'
         fetcher = self._fetcher(options)
