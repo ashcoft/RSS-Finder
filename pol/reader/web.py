@@ -125,6 +125,8 @@ class ReaderEndpoints:
             format=fmt,
             callback=callback,
             fulltext=_flag(request, 'fulltext') or _flag(request, 'fill'),
+            # Feed reads may queue page-image lookups; an offline read must not.
+            fill_images=not (_flag(request, 'offline') or _flag(request, 'cache_only')),
             proxy=_flag(request, 'proxy'),
             clip=_flag(request, 'clip'),
             resolve=_flag(request, 'resolve'),
@@ -236,6 +238,7 @@ class ReaderEndpoints:
             return self._error(request, 400, 'URL is required', json_body=True)
         options = self._options(request)
         options.fulltext = False
+        options.fill_images = False      # _enrich_images fetches these already
         options.proxy = True
         options.format = 'json'
         fetcher = self._fetcher(options)

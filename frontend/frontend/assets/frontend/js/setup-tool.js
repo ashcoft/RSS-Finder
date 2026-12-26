@@ -174,6 +174,9 @@ function Item(name, button) {
                 $(button).addClass('is-selected');
                 break;
         }
+        // The colour is the only cue for sighted users; give assistive tech the
+        // same state. The button is a toggle, so aria-pressed is the right fit.
+        $(button).attr('aria-pressed', that.state === STATE_INACTIVE ? 'false' : 'true');
     }
     
     /**

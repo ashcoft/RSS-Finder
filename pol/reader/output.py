@@ -45,6 +45,10 @@ def _cdata(value):
 def _safe_url(value):
     if not value:
         return ''
+    # Control characters are invalid in XML attributes and CDATA; lxml raises on
+    # them, which would fail the whole feed for one bad item.
+    if any(ord(char) < 0x20 or ord(char) == 0x7f for char in value):
+        return ''
     try:
         parts = urlsplit(value)
     except ValueError:
@@ -106,19 +110,15 @@ def to_rss(feed, clip=False):
         image = _safe_url(item.images[0]) if item.images else ''
         image_tag = ('<img src="%s" alt="" />' % html.escape(image, quote=True)) if image else ''
         description = item.body(clip=True) if clip and item.content else item.summary
-        if image_tag and image not in description:
+        if image_tag and '<img' not in description:
             description = image_tag + description
         if description:
             etree.SubElement(node, 'description').text = _cdata(description)
         if item.content:
             content = item.content
-            if image_tag and image not in content:
+            if image_tag and '<img' not in content:
                 content = image_tag + content
             etree.SubElement(node, _CONTENT + 'encoded').text = _cdata(content)
-        if image and not any(_safe_url(entry.get('url')) == image
-                             for entry in item.enclosures):
-            etree.SubElement(node, 'enclosure', url=image, type=_image_mime(image),
-                             length='0')
         if item.date:
             etree.SubElement(node, 'pubDate').text = format_datetime(item.date)
         if item.author:
@@ -132,6 +132,12 @@ def to_rss(feed, clip=False):
             if enclosure.get('length'):
                 attrs['length'] = str(enclosure['length'])
             etree.SubElement(node, 'enclosure', **attrs)
+        # The cover goes last: a reader that keeps one attachment should keep
+        # the publisher's audio or video, not the picture above it.
+        if image and not any(_safe_url(entry.get('url')) == image
+                             for entry in item.enclosures):
+            etree.SubElement(node, 'enclosure', url=image, type=_image_mime(image),
+                             length='0')
 
     return etree.tostring(rss, encoding='utf-8', pretty_print=True,
                           xml_declaration=True).decode('utf-8')

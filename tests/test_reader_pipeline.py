@@ -266,7 +266,7 @@ def test_process_attaches_a_cached_item_image_without_fetching(monkeypatch, http
     monkeypatch.setattr('pol.itemimage.fill_item_images', fake_fill)
 
     result = process(http_server.base_url + '/bare.xml',
-                     options=Options(fulltext=False))
+                     options=Options(fulltext=False, fill_images=True))
 
     assert seen, 'the pipeline asked for item images'
     assert result.feed.items[0].images == ['https://cdn.example/cover.jpg']
