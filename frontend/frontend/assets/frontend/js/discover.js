@@ -370,7 +370,12 @@
             if (widget && typeof widget.reset === 'function') {
                 widget.reset();
                 if (typeof widget.solve === 'function') {
-                    widget.solve();
+                    var pending = widget.solve();
+                    // The widget already surfaces failures through its error
+                    // event; an unhandled rejection here would only be noise.
+                    if (pending && typeof pending.catch === 'function') {
+                        pending.catch(function () {});
+                    }
                 }
             }
         }
@@ -547,6 +552,70 @@
                 event.preventDefault();
                 first.focus();
             }
+        });
+
+        // The token stays empty until the widget finishes, so it cannot tell an
+        // idle widget from one that is already solving; track that separately.
+        var capSolving = false;
+        var capWidget = document.querySelector('cap-widget');
+        if (capWidget) {
+            capWidget.addEventListener('progress', function () {
+                capSolving = true;
+            });
+            capWidget.addEventListener('solve', function () {
+                capSolving = false;
+            });
+            capWidget.addEventListener('error', function () {
+                capSolving = false;
+            });
+        }
+
+        // Cap issues a challenge when the page loads and drops it after fifteen
+        // minutes, so the first click on a tab that sat idle fails with an
+        // expired challenge and leaves the widget in its error state. Ask for
+        // a fresh challenge in place; the click the user just made is enough.
+        var capRecoveries = 0;
+        var lastCapRecovery = 0;
+        var capRecoveryTimer = null;
+
+        function cancelRecovery() {
+            if (capRecoveryTimer) {
+                window.clearTimeout(capRecoveryTimer);
+                capRecoveryTimer = null;
+            }
+        }
+
+        document.addEventListener('error', function (event) {
+            var detail = event && event.detail;
+            if (!detail || !detail.isCap) {
+                return;
+            }
+            // The newest error owns the widget: a pending retry from an older
+            // one would reset it and wipe the message just shown.
+            cancelRecovery();
+            // Only a challenge that went stale is worth a retry: a wrong
+            // solution or a blocked endpoint keeps its message on screen.
+            if (!/expired/i.test(String(detail.message || ''))) {
+                return;
+            }
+            if (captchaValue() || capRecoveries >= 3) {
+                return;
+            }
+            if (Date.now() - lastCapRecovery < 10000) {
+                return;
+            }
+            capRecoveryTimer = window.setTimeout(function () {
+                capRecoveryTimer = null;
+                // Solved, or a manual retry is already running: leave it alone.
+                if (captchaValue() || capSolving) {
+                    return;
+                }
+                // Count the attempt only when it actually runs, so a recovery
+                // cancelled by a newer error does not eat the budget.
+                capRecoveries += 1;
+                lastCapRecovery = Date.now();
+                resetCaptcha();
+            }, 400);
         });
 
         var params = new URLSearchParams(window.location.search);
