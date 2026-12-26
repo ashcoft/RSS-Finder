@@ -524,10 +524,17 @@
         // a fresh challenge in place; the click the user just made is enough.
         var capRecoveries = 0;
         var lastCapRecovery = 0;
+        var capRecoveryTimer = null;
         document.addEventListener('error', function (event) {
             var detail = event && event.detail;
             if (!detail || !detail.isCap) {
                 return;
+            }
+            // A newer error supersedes a pending recovery: resetting would only
+            // wipe the message it just put on screen.
+            if (capRecoveryTimer) {
+                window.clearTimeout(capRecoveryTimer);
+                capRecoveryTimer = null;
             }
             // Only a challenge that went stale is worth a retry: a wrong
             // solution or a blocked endpoint keeps its message on screen.
@@ -542,7 +549,8 @@
             }
             capRecoveries += 1;
             lastCapRecovery = Date.now();
-            window.setTimeout(function () {
+            capRecoveryTimer = window.setTimeout(function () {
+                capRecoveryTimer = null;
                 // Solved, or a manual retry is already running: leave it alone.
                 if (!captchaValue() && !capSolving) {
                     resetCaptcha();
