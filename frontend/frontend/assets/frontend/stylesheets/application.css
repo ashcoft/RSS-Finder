@@ -408,6 +408,8 @@ body.feed-preview-open {
 
 .rss-finder-status {
     min-height: 1.6rem;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     color: #6b7280;
     font-size: .95rem;
     margin-bottom: 1rem;

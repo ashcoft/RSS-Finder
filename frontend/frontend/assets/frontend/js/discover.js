@@ -477,10 +477,12 @@
                     }
                     return;
                 }
-                // A 5xx or a dropped connection says nothing about the site's
-                // feeds; the status line keeps the message, the card would
-                // claim there is none.
-                setStatus(message);
+                // The server's own words, not the no-feed sentence: a 5xx or a
+                // dropped connection says nothing about the site's feeds, and
+                // the builder may still read the page.
+                setStatus('');
+                renderNoFeed(url, message);
+                rememberQuery(url);
             }).always(function () {
                 running = false;
                 $submit.prop('disabled', false);
