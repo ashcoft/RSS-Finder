@@ -549,6 +549,25 @@
             }
         });
 
+        // Cap issues a challenge when the page loads and drops it after fifteen
+        // minutes, so the first click on a tab that sat idle fails with an
+        // expired challenge and leaves the widget in its error state. Ask for
+        // a fresh challenge in place; the click the user just made is enough.
+        var capRecoveries = 0;
+        var lastCapRecovery = 0;
+        document.addEventListener('error', function (event) {
+            var detail = event && event.detail;
+            if (!detail || !detail.isCap || captchaValue()) {
+                return;
+            }
+            if (capRecoveries >= 3 || Date.now() - lastCapRecovery < 10000) {
+                return;
+            }
+            capRecoveries += 1;
+            lastCapRecovery = Date.now();
+            window.setTimeout(resetCaptcha, 400);
+        });
+
         var params = new URLSearchParams(window.location.search);
         var query = params.get('q');
         if (query) {
