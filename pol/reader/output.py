@@ -71,6 +71,16 @@ def _image_mime(url):
     return _IMAGE_MIME.get(extension, 'image/jpeg')
 
 
+_IMG_SRC = re.compile(r'<img[^>]+src=["\']([^"\']+)["\']', re.IGNORECASE)
+
+
+def _shows_image(body, image):
+    """Whether ``body`` already paints ``image`` (not just mentions it)."""
+    if not body or not image:
+        return False
+    return any(html.unescape(src) == image for src in _IMG_SRC.findall(body))
+
+
 _FORMULA_PREFIXES = ('=', '+', '-', '@', '\t', '\r')
 
 
@@ -110,13 +120,13 @@ def to_rss(feed, clip=False):
         image = _safe_url(item.images[0]) if item.images else ''
         image_tag = ('<img src="%s" alt="" />' % html.escape(image, quote=True)) if image else ''
         description = item.body(clip=True) if clip and item.content else item.summary
-        if image_tag and '<img' not in description:
+        if image_tag and not _shows_image(description, image):
             description = image_tag + description
         if description:
             etree.SubElement(node, 'description').text = _cdata(description)
         if item.content:
             content = item.content
-            if image_tag and '<img' not in content:
+            if image_tag and not _shows_image(content, image):
                 content = image_tag + content
             etree.SubElement(node, _CONTENT + 'encoded').text = _cdata(content)
         if item.date:

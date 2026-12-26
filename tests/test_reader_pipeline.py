@@ -256,7 +256,7 @@ def test_process_attaches_a_cached_item_image_without_fetching(monkeypatch, http
         template.format(base=http_server.base_url))
     seen = []
 
-    def fake_fill(items):
+    def fake_fill(items, allow_queue=True):
         for item in items:
             seen.append(item['link'])
             if item['link'].endswith('/article'):

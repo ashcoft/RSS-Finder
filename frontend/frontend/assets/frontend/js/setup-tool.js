@@ -160,6 +160,7 @@ function Item(name, button) {
         updateCreateButtonAndExtIcon();
     }
     $(this.button).click(_button_click);
+    $(this.button).attr('aria-pressed', 'false');
 
     this.updateButton = function() {
         // The theme overrides .btn (and only .btn-primary), so the stock
