@@ -20,6 +20,8 @@ from concurrent.futures import ThreadPoolExecutor
 from .reader.parse import safe_page_image
 
 TTL = 6 * 3600
+_ALLOW_PRIVATE = None       # the reader's SSRF policy, adopted via configure()
+MAX_CACHED = 500          # anonymous callers must not grow this without bound
 MAX_INFLIGHT = 4
 WORKERS = 2
 TIMEOUT = 5
@@ -40,6 +42,17 @@ def _http_url(value):
     return isinstance(value, str) and value.lower().startswith(('http://', 'https://'))
 
 
+def configure(allow_private=None):
+    """Adopt the caller's SSRF policy for the queued lookups.
+
+    Without it the worker falls back to the environment default, which would let
+    an anonymous read reach internal hosts when ``POL_READER_ALLOW_PRIVATE`` is
+    on for a trusted deployment.
+    """
+    global _ALLOW_PRIVATE
+    _ALLOW_PRIVATE = allow_private
+
+
 def _user_agent():
     try:
         from settings import DOWNLOADER_USER_AGENT
@@ -54,7 +67,8 @@ def _lookup(url):
     try:
         from .reader.http import Fetcher
         fetcher = Fetcher(timeout=TIMEOUT, max_size=1024 * 1024,
-                          user_agent=_user_agent())
+                          user_agent=_user_agent(),
+                          allow_private=_ALLOW_PRIVATE)
         response = fetcher.fetch(url, allow_meta=False)
         if response and response.ok and response.is_html:
             image = safe_page_image(response.text, getattr(response, 'url', url))
@@ -64,6 +78,18 @@ def _lookup(url):
         _INFLIGHT.discard(url)
         if image:
             _CACHE[url] = (image, time.monotonic() + TTL)
+            _prune()
+
+
+def _prune():
+    """Drop expired entries, then the oldest, so the cache stays bounded."""
+    if len(_CACHE) <= MAX_CACHED:
+        return
+    now = time.monotonic()
+    for key in [k for k, (_, deadline) in _CACHE.items() if deadline <= now]:
+        del _CACHE[key]
+    while len(_CACHE) > MAX_CACHED:
+        del _CACHE[min(_CACHE, key=lambda k: _CACHE[k][1])]
 
 
 def _cached(url):
@@ -83,11 +109,12 @@ def _queued(url):
     return True
 
 
-def fill_item_images(items, max_lookups=12):
+def fill_item_images(items, max_lookups=12, allow_queue=True):
     """Set ``item['image']`` where it is known, and queue the rest.
 
     Never blocks. Items that already have an image, or whose link is not
-    http(s), are ignored.
+    http(s), are ignored. With ``allow_queue=False`` only cached images are
+    attached, which is what an offline read or a preview needs.
     """
     if not items or not enabled():
         return items
@@ -98,7 +125,7 @@ def fill_item_images(items, max_lookups=12):
         image = _cached(item['link'])
         if image:
             item['image'] = image
-        elif queued < max_lookups and _queued(item['link']):
+        elif allow_queue and queued < max_lookups and _queued(item['link']):
             queued += 1
     return items
 

@@ -63,6 +63,8 @@ class Options:
     item_desc: str | None = None
     item_author: str | None = None
     item_image: str | None = None
+    fill_images: bool = False
+    queue_images: bool = True
     mode: str | None = None
     rules: object = None
     max_items: int = 20
@@ -293,6 +295,34 @@ def _fill_fulltext(feed, fetcher, options):
                 item.images.append(image)
 
 
+def fill_cached_images(feed, options):
+    """Attach known page images and queue the rest (see ``pol.itemimage``).
+
+    Google News and other feed endpoints ship no image of their own; the item's
+    own page usually advertises one. Lookups never block, so a cold cache costs
+    the first poll nothing and the reader gets the image on a later one.
+
+    Callers opt in with ``options.fill_images``: a one-shot CLI run gains nothing
+    from the queue. ``options.queue_images`` (and an offline read) attaches only
+    what is already cached.
+    """
+    if not feed.items or not options.fill_images:
+        return feed
+    # pol.itemimage imports pol.reader.parse, so keep this out of the module
+    # import to avoid a cycle through pol.reader.__init__.
+    from ..itemimage import fill_item_images
+
+    # Only the window the request asked for: max_items and order apply here too.
+    items = _items_to_process(feed, options)
+    pairs = [{'link': item.link,
+              'image': item.images[0] if item.images else ''} for item in items]
+    fill_item_images(pairs, allow_queue=options.queue_images and not options.cache_only)
+    for item, pair in zip(items, pairs):
+        if pair['image'] and not item.images:
+            item.images.append(pair['image'])
+    return feed
+
+
 def _resolve_links(feed, fetcher, options):
     for item in _items_to_process(feed, options):
         if not item.link or not is_http_url(item.link):
@@ -346,6 +376,8 @@ def process(url, options=None, fetcher=None):
         _resolve_links(feed, fetcher, options)
     if options.fulltext and not options.proxy:
         _fill_fulltext(feed, fetcher, options)
+    else:
+        fill_cached_images(feed, options)
     _apply_item_actions(feed, options)
 
     text, content_type = format_feed(

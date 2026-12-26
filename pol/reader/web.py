@@ -77,6 +77,16 @@ class ReaderEndpoints:
         self.block_private_hosts = block_private_hosts
         store = make_cache(cache_backend, directory=cache_dir, url=redis_url)
         self.http_cache = HttpCache(store, ttl=cache_ttl)
+        # The image lookups run on their own worker; give them the same SSRF
+        # policy as the fetcher this endpoint hands out.
+        from ..itemimage import configure as configure_item_images
+        if allow_private is not None:
+            image_policy = allow_private
+        elif block_private_hosts is not None:
+            image_policy = not block_private_hosts
+        else:
+            image_policy = None          # let Fetcher read POL_READER_ALLOW_PRIVATE
+        configure_item_images(image_policy)
 
     def handles(self, path):
         return path in _PATHS
@@ -125,6 +135,8 @@ class ReaderEndpoints:
             format=fmt,
             callback=callback,
             fulltext=_flag(request, 'fulltext') or _flag(request, 'fill'),
+            # Feed reads may queue page-image lookups; an offline read must not.
+            fill_images=not (_flag(request, 'offline') or _flag(request, 'cache_only')),
             proxy=_flag(request, 'proxy'),
             clip=_flag(request, 'clip'),
             resolve=_flag(request, 'resolve'),
@@ -236,6 +248,9 @@ class ReaderEndpoints:
             return self._error(request, 400, 'URL is required', json_body=True)
         options = self._options(request)
         options.fulltext = False
+        # Covers already learnt by /read are free; the rest are fetched below.
+        options.fill_images = True
+        options.queue_images = False
         options.proxy = True
         options.format = 'json'
         fetcher = self._fetcher(options)

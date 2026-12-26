@@ -160,21 +160,24 @@ function Item(name, button) {
         updateCreateButtonAndExtIcon();
     }
     $(this.button).click(_button_click);
+    $(this.button).attr('aria-pressed', 'false');
 
     this.updateButton = function() {
+        // The theme overrides .btn (and only .btn-primary), so the stock
+        // btn-primary/btn-info classes left description, date and image looking
+        // untouched; the state classes below are styled for both themes.
+        $(button).removeClass('is-selecting is-selected');
         switch (that.state) {
-            case STATE_INACTIVE:
-                $(button).css('color', '#333');
-                $(button).removeClass(that.name == 'title' ? 'btn-primary' : 'btn-info');
-                break;
             case STATE_SELECTING:
-                $(button).css('color', '#FFEB0D');
-                $(button).addClass(that.name == 'title' ? 'btn-primary' : 'btn-info');
+                $(button).addClass('is-selecting');
                 break;
             case STATE_SELECTED:
-                $(button).css('color', 'white');
+                $(button).addClass('is-selected');
                 break;
         }
+        // The colour is the only cue for sighted users; give assistive tech the
+        // same state. The button is a toggle, so aria-pressed is the right fit.
+        $(button).attr('aria-pressed', that.state === STATE_INACTIVE ? 'false' : 'true');
     }
     
     /**
