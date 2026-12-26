@@ -280,8 +280,14 @@
         }
 
         function rememberQuery(url) {
+            // Gunicorn rejects a request line over ~4 KB, so a very long target
+            // must not land in the address bar where a reload would fail.
+            var query = '?q=' + encodeURIComponent(url);
+            if (query.length > 2000) {
+                return;
+            }
             if (window.history && window.history.replaceState) {
-                window.history.replaceState(null, '', '?q=' + encodeURIComponent(url));
+                window.history.replaceState(null, '', query);
             }
         }
 
