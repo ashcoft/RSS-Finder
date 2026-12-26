@@ -24,7 +24,6 @@ from .jsonfeeds import Rules, parse_custom, rules_for_url
 from .model import Feed
 from .output import format_feed
 from .parse import absolutize, html_to_text, parse_feed, strip_links
-from ..itemimage import fill_item_images
 from .parse import safe_page_image
 from .readability import extract
 from .urls import (
@@ -303,6 +302,10 @@ def _fill_cached_images(feed):
     """
     if not feed.items:
         return feed
+    # pol.itemimage imports pol.reader.parse, so keep this out of the module
+    # import to avoid a cycle through pol.reader.__init__.
+    from ..itemimage import fill_item_images
+
     pairs = [{'link': item.link,
               'image': item.images[0] if item.images else ''} for item in feed.items]
     fill_item_images(pairs)

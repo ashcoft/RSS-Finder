@@ -263,7 +263,7 @@ def test_process_attaches_a_cached_item_image_without_fetching(monkeypatch, http
                 item['image'] = 'https://cdn.example/cover.jpg'
         return items
 
-    monkeypatch.setattr('pol.reader.pipeline.fill_item_images', fake_fill)
+    monkeypatch.setattr('pol.itemimage.fill_item_images', fake_fill)
 
     result = process(http_server.base_url + '/bare.xml',
                      options=Options(fulltext=False))
