@@ -23,7 +23,7 @@ from .cache import HttpCache, make_cache
 from .errors import FetchError, InvalidURLError, ParseError
 from .http import DEFAULT_MAX_SIZE, DEFAULT_TIMEOUT, DEFAULT_USER_AGENT, Fetcher
 from .parse import html_to_text, page_image, sanitize_html
-from .pipeline import Options, discover, process
+from .pipeline import Options, discover, fill_cached_images, process
 from .urls import is_http_url
 
 _PATHS = frozenset({
@@ -238,13 +238,15 @@ class ReaderEndpoints:
             return self._error(request, 400, 'URL is required', json_body=True)
         options = self._options(request)
         options.fulltext = False
-        options.fill_images = False      # _enrich_images fetches these already
         options.proxy = True
         options.format = 'json'
         fetcher = self._fetcher(options)
 
         def work():
             feed = process(url, options=options, fetcher=fetcher).feed
+            # Covers already learnt by /read are free; only the rest cost a fetch.
+            options.fill_images = True
+            fill_cached_images(feed, options, queue=False)
             self._enrich_images(feed, options)
             return feed
 

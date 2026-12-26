@@ -294,7 +294,7 @@ def _fill_fulltext(feed, fetcher, options):
                 item.images.append(image)
 
 
-def _fill_cached_images(feed, options):
+def fill_cached_images(feed, options, queue=True):
     """Attach known page images and queue the rest (see ``pol.itemimage``).
 
     Google News and other feed endpoints ship no image of their own; the item's
@@ -302,9 +302,10 @@ def _fill_cached_images(feed, options):
     the first poll nothing and the reader gets the image on a later one.
 
     Callers opt in with ``options.fill_images``: a one-shot CLI run gains nothing
-    from the queue, and an offline read must not reach the network.
+    from the queue. ``queue=False`` attaches only what is already cached, and an
+    offline read never queues either.
     """
-    if not feed.items or not options.fill_images or options.cache_only:
+    if not feed.items or not options.fill_images:
         return feed
     # pol.itemimage imports pol.reader.parse, so keep this out of the module
     # import to avoid a cycle through pol.reader.__init__.
@@ -314,7 +315,7 @@ def _fill_cached_images(feed, options):
     items = _items_to_process(feed, options)
     pairs = [{'link': item.link,
               'image': item.images[0] if item.images else ''} for item in items]
-    fill_item_images(pairs)
+    fill_item_images(pairs, allow_queue=queue and not options.cache_only)
     for item, pair in zip(items, pairs):
         if pair['image'] and not item.images:
             item.images.append(pair['image'])
@@ -375,7 +376,7 @@ def process(url, options=None, fetcher=None):
     if options.fulltext and not options.proxy:
         _fill_fulltext(feed, fetcher, options)
     else:
-        _fill_cached_images(feed, options)
+        fill_cached_images(feed, options)
     _apply_item_actions(feed, options)
 
     text, content_type = format_feed(

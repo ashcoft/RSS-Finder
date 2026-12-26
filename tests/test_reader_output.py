@@ -201,3 +201,26 @@ def test_rss_drops_an_image_url_with_control_characters():
     rss = to_rss(feed)          # must not raise
     assert 'a\x01' not in rss
     assert '<img' not in rss
+
+
+def test_rss_adds_the_cover_even_when_the_body_has_another_image():
+    feed = Feed(
+        title='Blog', link='https://example.com/', url='https://example.com/feed',
+        items=[Item(title='Post', link='https://example.com/p', id='p',
+                    summary='<img src="https://example.com/logo.png">Text',
+                    images=['https://example.com/cover.jpg'])],
+    )
+    rss = to_rss(feed)
+    assert '<img src="https://example.com/cover.jpg"' in rss
+    assert 'logo.png' in rss
+
+
+def test_rss_does_not_repeat_a_cover_the_body_already_shows():
+    feed = Feed(
+        title='Blog', link='https://example.com/', url='https://example.com/feed',
+        items=[Item(title='Post', link='https://example.com/p', id='p',
+                    summary='<img src="https://cdn.example/a.jpg?w=1&amp;h=2">Text',
+                    images=['https://cdn.example/a.jpg?w=1&h=2'])],
+    )
+    rss = to_rss(feed)
+    assert rss.count('a.jpg?w=1') == 2      # description + one enclosure

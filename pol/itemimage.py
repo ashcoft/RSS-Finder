@@ -96,11 +96,12 @@ def _queued(url):
     return True
 
 
-def fill_item_images(items, max_lookups=12):
+def fill_item_images(items, max_lookups=12, allow_queue=True):
     """Set ``item['image']`` where it is known, and queue the rest.
 
     Never blocks. Items that already have an image, or whose link is not
-    http(s), are ignored.
+    http(s), are ignored. With ``allow_queue=False`` only cached images are
+    attached, which is what an offline read or a preview needs.
     """
     if not items or not enabled():
         return items
@@ -111,7 +112,7 @@ def fill_item_images(items, max_lookups=12):
         image = _cached(item['link'])
         if image:
             item['image'] = image
-        elif queued < max_lookups and _queued(item['link']):
+        elif allow_queue and queued < max_lookups and _queued(item['link']):
             queued += 1
     return items
 
