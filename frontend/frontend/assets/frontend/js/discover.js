@@ -370,7 +370,12 @@
             if (widget && typeof widget.reset === 'function') {
                 widget.reset();
                 if (typeof widget.solve === 'function') {
-                    widget.solve();
+                    var pending = widget.solve();
+                    // The widget already surfaces failures through its error
+                    // event; an unhandled rejection here would only be noise.
+                    if (pending && typeof pending.catch === 'function') {
+                        pending.catch(function () {});
+                    }
                 }
             }
         }
@@ -557,15 +562,28 @@
         var lastCapRecovery = 0;
         document.addEventListener('error', function (event) {
             var detail = event && event.detail;
-            if (!detail || !detail.isCap || captchaValue()) {
+            if (!detail || !detail.isCap) {
                 return;
             }
-            if (capRecoveries >= 3 || Date.now() - lastCapRecovery < 10000) {
+            // Only a challenge that went stale is worth a retry: a wrong
+            // solution or a blocked endpoint keeps its message on screen.
+            if (!/expired/i.test(String(detail.message || ''))) {
+                return;
+            }
+            if (captchaValue() || capRecoveries >= 3) {
+                return;
+            }
+            if (Date.now() - lastCapRecovery < 10000) {
                 return;
             }
             capRecoveries += 1;
             lastCapRecovery = Date.now();
-            window.setTimeout(resetCaptcha, 400);
+            window.setTimeout(function () {
+                // The user may have solved it, or be mid-verification, by now.
+                if (!captchaValue()) {
+                    resetCaptcha();
+                }
+            }, 400);
         });
 
         var params = new URLSearchParams(window.location.search);
