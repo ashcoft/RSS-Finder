@@ -71,7 +71,7 @@ def _image_mime(url):
     return _IMAGE_MIME.get(extension, 'image/jpeg')
 
 
-_IMG_SRC = re.compile(r'<img[^>]+src=["\']([^"\']+)["\']', re.IGNORECASE)
+_IMG_SRC = re.compile(r'<img\b[^>]*?\ssrc\s*=\s*["\']([^"\']+)["\']', re.IGNORECASE)
 
 
 def _shows_image(body, image):

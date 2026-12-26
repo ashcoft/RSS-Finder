@@ -20,6 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from .reader.parse import safe_page_image
 
 TTL = 6 * 3600
+_ALLOW_PRIVATE = None       # the reader's SSRF policy, adopted via configure()
 MAX_CACHED = 500          # anonymous callers must not grow this without bound
 MAX_INFLIGHT = 4
 WORKERS = 2
@@ -41,6 +42,17 @@ def _http_url(value):
     return isinstance(value, str) and value.lower().startswith(('http://', 'https://'))
 
 
+def configure(allow_private=None):
+    """Adopt the caller's SSRF policy for the queued lookups.
+
+    Without it the worker falls back to the environment default, which would let
+    an anonymous read reach internal hosts when ``POL_READER_ALLOW_PRIVATE`` is
+    on for a trusted deployment.
+    """
+    global _ALLOW_PRIVATE
+    _ALLOW_PRIVATE = allow_private
+
+
 def _user_agent():
     try:
         from settings import DOWNLOADER_USER_AGENT
@@ -55,7 +67,8 @@ def _lookup(url):
     try:
         from .reader.http import Fetcher
         fetcher = Fetcher(timeout=TIMEOUT, max_size=1024 * 1024,
-                          user_agent=_user_agent())
+                          user_agent=_user_agent(),
+                          allow_private=_ALLOW_PRIVATE)
         response = fetcher.fetch(url, allow_meta=False)
         if response and response.ok and response.is_html:
             image = safe_page_image(response.text, getattr(response, 'url', url))
