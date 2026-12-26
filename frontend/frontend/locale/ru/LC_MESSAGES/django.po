@@ -325,13 +325,6 @@ msgstr "Закрыть предпросмотр"
 msgid "Complete the verification below."
 msgstr "Пройдите проверку ниже."
 
-msgid ""
-"Complete the verification, then enter a website URL. If it publishes RSS, "
-"we'll list the feeds; otherwise we'll open the feed builder."
-msgstr ""
-"Пройдите проверку, затем введите адрес страницы. Если страница публикует "
-"RSS, мы покажем список лент; иначе откроем конструктор ленты."
-
 msgid "Copy feed URL"
 msgstr "Скопировать адрес ленты"
 
@@ -379,3 +372,11 @@ msgstr "Проверка не удалась. Попробуйте ещё раз
 
 msgid "You already have a feed for this page."
 msgstr "У вас уже есть лента для этой страницы."
+
+#: templates/frontend/index.html:72
+msgid ""
+"Complete the verification, then enter a website URL. If it publishes RSS, "
+"we'll list the feeds; otherwise we'll offer to build one."
+msgstr ""
+"Пройдите проверку, затем введите адрес страницы. Если страница публикует "
+"RSS, мы покажем список лент; иначе предложим создать ленту."

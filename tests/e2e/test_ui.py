@@ -115,13 +115,25 @@ def test_preview_panel_shows_items(page, http_server):
     expect(page.locator('#feed-preview-body')).to_contain_text('First post')
 
 
-def test_no_feed_opens_the_builder(page, http_server):
+def test_no_feed_offers_creating_your_own_feed(page, http_server):
     http_server.routes['/'] = (
         200, {'Content-Type': 'text/html'}, '<html><body>no feeds</body></html>')
     page.goto(f'{BASE_URL}/en/')
     page.fill('input[name="url"]', http_server.base_url)
     _wait_for_captcha(page)
     page.click('input[type="submit"]')
+    expect(page.locator('.feed-result-empty-text')).to_have_text(
+        "Website doesn't have an RSS feed.")
+    page.click('.create-rss-trigger')
     page.wait_for_url(re.compile(r'/setup\?url='))
     expect(page.locator('#setup-tool-string')).to_be_visible()
     expect(page.locator('#st-title')).to_be_visible()
+
+
+def test_results_offer_creating_your_own_feed(page, http_server):
+    _serve_discovery(http_server)
+    _discover(page, http_server)
+    expect(page.locator('.feed-result-create')).to_contain_text(
+        'create your own feed')
+    page.click('.create-rss-trigger')
+    page.wait_for_url(re.compile(r'/setup\?url=http'))

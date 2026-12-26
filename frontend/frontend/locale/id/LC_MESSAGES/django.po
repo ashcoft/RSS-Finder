@@ -322,14 +322,6 @@ msgstr "Tutup pratinjau"
 msgid "Complete the verification below."
 msgstr "Selesaikan verifikasi di bawah."
 
-msgid ""
-"Complete the verification, then enter a website URL. If it publishes RSS, "
-"we'll list the feeds; otherwise we'll open the feed builder."
-msgstr ""
-"Selesaikan verifikasi, lalu masukkan URL halaman. Jika halaman menerbitkan "
-"RSS, kami akan menampilkan daftar feed; jika tidak, kami akan membuka "
-"pembuat feed."
-
 msgid "Copy feed URL"
 msgstr "Salin URL feed"
 
@@ -377,3 +369,12 @@ msgstr "Verifikasi gagal. Silakan coba lagi."
 
 msgid "You already have a feed for this page."
 msgstr "Anda sudah memiliki feed untuk halaman ini."
+
+#: templates/frontend/index.html:72
+msgid ""
+"Complete the verification, then enter a website URL. If it publishes RSS, "
+"we'll list the feeds; otherwise we'll offer to build one."
+msgstr ""
+"Selesaikan verifikasi, lalu masukkan URL halaman. Jika halaman menerbitkan "
+"RSS, kami akan menampilkan daftar feed; jika tidak, kami akan menawarkan "
+"untuk membuatnya."

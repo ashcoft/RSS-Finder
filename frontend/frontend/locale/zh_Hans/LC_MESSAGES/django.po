@@ -315,11 +315,6 @@ msgstr "关闭预览"
 msgid "Complete the verification below."
 msgstr "请在下方完成验证。"
 
-msgid ""
-"Complete the verification, then enter a website URL. If it publishes RSS, "
-"we'll list the feeds; otherwise we'll open the feed builder."
-msgstr "完成验证，然后输入网页地址。如果该页面提供 RSS，我们会列出订阅源；否则将打开订阅源构建器。"
-
 msgid "Copy feed URL"
 msgstr "复制订阅源地址"
 
@@ -367,3 +362,9 @@ msgstr "验证失败，请重试。"
 
 msgid "You already have a feed for this page."
 msgstr "你已有此页面的订阅源。"
+
+#: templates/frontend/index.html:72
+msgid ""
+"Complete the verification, then enter a website URL. If it publishes RSS, "
+"we'll list the feeds; otherwise we'll offer to build one."
+msgstr "完成验证，然后输入网页地址。如果该页面提供 RSS，我们会列出订阅源；否则将提供创建订阅源的选项。"

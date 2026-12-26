@@ -322,14 +322,6 @@ msgstr "Fermer l'aperçu"
 msgid "Complete the verification below."
 msgstr "Effectuez la vérification ci-dessous."
 
-msgid ""
-"Complete the verification, then enter a website URL. If it publishes RSS, "
-"we'll list the feeds; otherwise we'll open the feed builder."
-msgstr ""
-"Effectuez la vérification, puis saisissez l'URL d'une page. Si elle publie "
-"un flux RSS, nous listerons les flux ; sinon, nous ouvrirons l'éditeur de "
-"flux."
-
 msgid "Copy feed URL"
 msgstr "Copier l'URL du flux"
 
@@ -377,3 +369,12 @@ msgstr "La vérification a échoué. Veuillez réessayer."
 
 msgid "You already have a feed for this page."
 msgstr "Vous avez déjà un flux pour cette page."
+
+#: templates/frontend/index.html:72
+msgid ""
+"Complete the verification, then enter a website URL. If it publishes RSS, "
+"we'll list the feeds; otherwise we'll offer to build one."
+msgstr ""
+"Effectuez la vérification, puis saisissez l'URL d'une page. Si elle publie "
+"un flux RSS, nous listerons les flux ; sinon, nous vous proposerons d'en "
+"créer un."

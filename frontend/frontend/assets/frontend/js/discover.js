@@ -254,6 +254,43 @@
             window.location.assign(setupUrl + '?url=' + encodeURIComponent(target));
         }
 
+        function ownFeedButton(url, label) {
+            return el('button').attr('type', 'button')
+                .addClass('rss-action rss-action-outline create-rss-trigger')
+                .text(label)
+                .data('url', url);
+        }
+
+        // A site that publishes a feed is not always the one you want to follow,
+        // so the builder stays one click away from a successful search.
+        function renderOwnFeedRow(sourceUrl) {
+            var $row = el('li').addClass('feed-result-create');
+            $row.append(ownFeedButton(sourceUrl, 'create your own feed'));
+            $results.append($row);
+        }
+
+        function renderNoFeed(url, message) {
+            $results.empty();
+            var $row = el('li').addClass('feed-result-empty');
+            el('p').addClass('feed-result-empty-text')
+                .text(message || "Website doesn't have an RSS feed.")
+                .appendTo($row);
+            $row.append(ownFeedButton(url, 'Create your own feed'));
+            $results.append($row);
+        }
+
+        function rememberQuery(url) {
+            // Gunicorn rejects a request line over ~4 KB, so a very long target
+            // must not land in the address bar where a reload would fail.
+            var query = '?q=' + encodeURIComponent(url);
+            if (query.length > 2000) {
+                return;
+            }
+            if (window.history && window.history.replaceState) {
+                window.history.replaceState(null, '', query);
+            }
+        }
+
         function renderResults(feeds, sourceUrl) {
             $results.empty();
             sourceFavicon = faviconUrl(sourceUrl);
@@ -314,6 +351,14 @@
                 $item.append($actions);
                 $results.append($item);
             });
+
+            // Searching a feed URL returns that feed as the only result; the
+            // picker has nothing to read in an XML document, so no offer there.
+            var queryIsTheFeed = feeds.length === 1 &&
+                normalizeUrl(feeds[0].url) === normalizeUrl(sourceUrl);
+            if (!queryIsTheFeed) {
+                renderOwnFeedRow(sourceUrl);
+            }
         }
 
         function captchaValue() {
@@ -410,14 +455,13 @@
             }).done(function (data) {
                 var feeds = (data && data.feeds) || [];
                 if (!feeds.length) {
-                    setStatus('No RSS feed found — opening the feed builder…');
-                    openFeedBuilder(url);
+                    setStatus('');
+                    renderNoFeed(url);
+                    rememberQuery(url);
                     return;
                 }
                 renderResults(feeds, url);
-                if (window.history && window.history.replaceState) {
-                    window.history.replaceState(null, '', '?q=' + encodeURIComponent(url));
-                }
+                rememberQuery(url);
                 if (scrollToResults) {
                     var top = $('.rss-finder-hero').offset().top - 20;
                     $('html, body').animate({scrollTop: top}, 300);
@@ -439,8 +483,12 @@
                     }
                     return;
                 }
-                setStatus(message + ' Opening the feed builder…');
-                openFeedBuilder(url);
+                // The server's own words, not the no-feed sentence: a 5xx or a
+                // dropped connection says nothing about the site's feeds, and
+                // the builder may still read the page.
+                setStatus('');
+                renderNoFeed(url, message);
+                rememberQuery(url);
             }).always(function () {
                 running = false;
                 $submit.prop('disabled', false);
@@ -453,6 +501,10 @@
         $form.on('submit', function (event) {
             event.preventDefault();
             runDiscovery($input.val(), false);
+        });
+
+        $results.on('click', '.create-rss-trigger', function () {
+            openFeedBuilder($(this).data('url') || $input.val());
         });
 
         $results.on('click', '.feed-preview-trigger', function () {
