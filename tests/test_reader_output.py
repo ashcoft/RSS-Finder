@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import UTC, datetime
 
 import pytest
@@ -176,3 +177,27 @@ def test_rss_does_not_repeat_an_enclosure_for_the_same_image():
     # description + content:encoded carry the body image, and only one enclosure
     assert rss.count('https://example.com/a.jpg') == 3
     assert rss.count('<enclosure') == 1
+
+
+def test_rss_keeps_the_publisher_enclosure_before_the_cover():
+    feed = Feed(
+        title='Podcast', link='https://audio.example/', url='https://audio.example/feed',
+        items=[Item(title='Episode', link='https://audio.example/1', id='1',
+                    summary='Shownotes', images=['https://audio.example/cover.jpg'],
+                    enclosures=[{'url': 'https://audio.example/1.mp3',
+                                 'type': 'audio/mpeg', 'length': '1234'}])],
+    )
+    enclosures = re.findall(r'<enclosure [^>]*url="([^"]+)"', to_rss(feed))
+    assert enclosures == ['https://audio.example/1.mp3',
+                          'https://audio.example/cover.jpg']
+
+
+def test_rss_drops_an_image_url_with_control_characters():
+    feed = Feed(
+        title='Broken', link='https://example.com/', url='https://example.com/feed',
+        items=[Item(title='Post', link='https://example.com/p', id='p',
+                    summary='Text', images=['https://example.com/a\x01.jpg'])],
+    )
+    rss = to_rss(feed)          # must not raise
+    assert 'a\x01' not in rss
+    assert '<img' not in rss

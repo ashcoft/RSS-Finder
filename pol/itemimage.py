@@ -20,6 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from .reader.parse import safe_page_image
 
 TTL = 6 * 3600
+MAX_CACHED = 500          # anonymous callers must not grow this without bound
 MAX_INFLIGHT = 4
 WORKERS = 2
 TIMEOUT = 5
@@ -64,6 +65,18 @@ def _lookup(url):
         _INFLIGHT.discard(url)
         if image:
             _CACHE[url] = (image, time.monotonic() + TTL)
+            _prune()
+
+
+def _prune():
+    """Drop expired entries, then the oldest, so the cache stays bounded."""
+    if len(_CACHE) <= MAX_CACHED:
+        return
+    now = time.monotonic()
+    for key in [k for k, (_, deadline) in _CACHE.items() if deadline <= now]:
+        del _CACHE[key]
+    while len(_CACHE) > MAX_CACHED:
+        del _CACHE[min(_CACHE, key=lambda k: _CACHE[k][1])]
 
 
 def _cached(url):

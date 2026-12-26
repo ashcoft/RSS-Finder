@@ -724,9 +724,11 @@ body.feed-preview-open {
 /* Selector mode: the four field buttons report their state here. The theme
    repaints .btn (and only .btn-primary), which left the stock btn-info on
    description, date and image invisible in both themes. */
+/* Fixed blues: the dark theme's link tokens are pale, and yellow on them falls
+   under 4.5:1. #1d4ed8 keeps the yellow label at ~5.4:1 in either mode. */
 #st-clicker .btn.is-selecting {
-    background: var(--link, #2563eb);
-    border-color: var(--link, #2563eb);
+    background: #1d4ed8;
+    border-color: #1d4ed8;
     color: #ffeb0d;
 }
 
@@ -738,8 +740,8 @@ body.feed-preview-open {
 
 #st-clicker .btn.is-selecting:hover,
 #st-clicker .btn.is-selecting:focus {
-    background: var(--link-hover, #1d4ed8);
-    border-color: var(--link-hover, #1d4ed8);
+    background: #1e40af;
+    border-color: #1e40af;
     color: #ffeb0d;
 }
 
