@@ -346,7 +346,13 @@
                 $results.append($item);
             });
 
-            renderOwnFeedRow(sourceUrl);
+            // Searching a feed URL returns that feed as the only result; the
+            // picker has nothing to read in an XML document, so no offer there.
+            var queryIsTheFeed = feeds.length === 1 &&
+                normalizeUrl(feeds[0].url) === normalizeUrl(sourceUrl);
+            if (!queryIsTheFeed) {
+                renderOwnFeedRow(sourceUrl);
+            }
         }
 
         function captchaValue() {
@@ -471,9 +477,10 @@
                     }
                     return;
                 }
-                setStatus('');
-                renderNoFeed(url, message);
-                rememberQuery(url);
+                // A 5xx or a dropped connection says nothing about the site's
+                // feeds; the status line keeps the message, the card would
+                // claim there is none.
+                setStatus(message);
             }).always(function () {
                 running = false;
                 $submit.prop('disabled', false);

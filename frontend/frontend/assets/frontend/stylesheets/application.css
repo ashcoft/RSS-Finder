@@ -555,8 +555,10 @@ body.feed-preview-open {
 
 .feed-result-empty-text {
     margin: 0;
+    max-width: 100%;
     color: var(--text-muted, #6b7280);
     font-size: .95rem;
+    overflow-wrap: anywhere;
 }
 
 @media (max-width: 640px) {

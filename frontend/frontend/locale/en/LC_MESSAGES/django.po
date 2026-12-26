@@ -213,13 +213,6 @@ msgstr "Close preview"
 msgid "Complete the verification below."
 msgstr "Complete the verification below."
 
-msgid ""
-"Complete the verification, then enter a website URL. If it publishes RSS, "
-"we'll list the feeds; otherwise we'll open the feed builder."
-msgstr ""
-"Complete the verification, then enter a website URL. If it publishes RSS, "
-"we'll list the feeds; otherwise we'll open the feed builder."
-
 msgid "Copy feed URL"
 msgstr "Copy feed URL"
 
@@ -267,3 +260,11 @@ msgstr "Verification failed. Please try again."
 
 msgid "You already have a feed for this page."
 msgstr "You already have a feed for this page."
+
+#: templates/frontend/index.html:72
+msgid ""
+"Complete the verification, then enter a website URL. If it publishes RSS, "
+"we'll list the feeds; otherwise we'll offer to build one."
+msgstr ""
+"Complete the verification, then enter a website URL. If it publishes RSS, "
+"we'll list the feeds; otherwise we'll offer to build one."
