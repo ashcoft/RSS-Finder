@@ -129,3 +129,18 @@ def test_no_fallback_when_a_feed_was_found(monkeypatch):
     monkeypatch.setattr(discovery, 'find_feeds', lambda *a, **k: refs)
     result = discovery.discover_for_setup('https://example.com/', fetcher=_Fetcher(None))
     assert result['fallback'] is None
+
+
+def test_the_google_news_fallback_is_served_through_the_reader():
+    """Google's feed has no image; the reader adds one per item, so link there."""
+    fallback = discovery.hosted_fallback(
+        {'url': discovery.google_news_feed('https://blocked.example/'),
+         'title': 'Google News: site:blocked.example'},
+        'https://rss.example/')
+    assert fallback['url'].startswith('https://rss.example/read?url=https%3A%2F%2Fnews.google.com')
+    assert fallback['source_url'].startswith('https://news.google.com/rss/search')
+    assert fallback['title'] == 'Google News: site:blocked.example'
+
+
+def test_an_absent_fallback_stays_absent():
+    assert discovery.hosted_fallback(None, 'https://rss.example/') is None

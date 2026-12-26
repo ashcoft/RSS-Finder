@@ -133,6 +133,7 @@ def test_rss_preserves_cdata_terminator():
     from pol.reader.parse import parse_feed
 
     feed = _feed()
+    feed.items[0].images = []          # the image prefix is a separate concern
     feed.items[0].summary = 'a]]>b'
     feed.items[0].content = 'x]]>y'
     parsed = parse_feed(to_rss(feed).encode(), 'https://example.com/feed')
@@ -153,3 +154,25 @@ def test_rss_export_survives_a_malformed_feed_url():
     data = to_rss(feed)
     assert '<link>https://example.com/</link>' in data
     assert 'rel="self"' not in data
+
+
+def test_rss_puts_the_item_image_in_the_body_and_the_enclosure():
+    feed = Feed(
+        title='News',
+        link='https://news.example/',
+        url='https://news.example/feed',
+        items=[Item(title='Post', link='https://news.example/post', id='p',
+                    summary='Summary text',
+                    images=['https://cdn.example/post.png'])],
+    )
+    rss = to_rss(feed)
+    assert '<img src="https://cdn.example/post.png" alt="" />Summary text' in rss
+    assert '<enclosure' in rss
+    assert 'type="image/png"' in rss
+
+
+def test_rss_does_not_repeat_an_enclosure_for_the_same_image():
+    rss = to_rss(_feed())
+    # description + content:encoded carry the body image, and only one enclosure
+    assert rss.count('https://example.com/a.jpg') == 3
+    assert rss.count('<enclosure') == 1

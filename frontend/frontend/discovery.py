@@ -111,6 +111,22 @@ def google_news_feed(url):
     return GOOGLE_NEWS.format(query=query, hl=hl, gl=gl, ceid='%s:%s' % (gl, lang))
 
 
+def hosted_fallback(fallback, base_url=''):
+    """Serve the Google News fallback through this app's reader.
+
+    Google's search feed carries no image at all. The reader fills one from each
+    item's own page (``pol.itemimage``), so the URL worth subscribing to is the
+    one served here, not the raw news.google.com one.
+    """
+    if not fallback or not fallback.get('url'):
+        return fallback
+    hosted = dict(fallback)
+    hosted['source_url'] = fallback['url']
+    hosted['url'] = '%s/read?url=%s' % (
+        (base_url or '').rstrip('/'), quote(fallback['url'], safe=''))
+    return hosted
+
+
 def _client(fetcher):
     return fetcher if fetcher is not None else Fetcher(timeout=FETCH_TIMEOUT,
                                                        max_size=MAX_SIZE)

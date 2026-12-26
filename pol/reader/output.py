@@ -52,6 +52,21 @@ def _safe_url(value):
     return value if parts.scheme.lower() in ('http', 'https') else ''
 
 
+_IMAGE_MIME = {
+    'png': 'image/png',
+    'gif': 'image/gif',
+    'webp': 'image/webp',
+    'svg': 'image/svg+xml',
+    'avif': 'image/avif',
+}
+
+
+def _image_mime(url):
+    path = urlsplit(url).path.lower()
+    extension = path.rsplit('.', 1)[-1] if '.' in path else ''
+    return _IMAGE_MIME.get(extension, 'image/jpeg')
+
+
 _FORMULA_PREFIXES = ('=', '+', '-', '@', '\t', '\r')
 
 
@@ -86,11 +101,24 @@ def to_rss(feed, clip=False):
             guid = etree.SubElement(node, 'guid')
             guid.text = guid_text
             guid.set('isPermaLink', 'true' if link and guid.text == link else 'false')
+        # Readers paint an image that sits in the body; an enclosure alone is
+        # shown as an attachment. Emit both, like the feed builder does.
+        image = _safe_url(item.images[0]) if item.images else ''
+        image_tag = ('<img src="%s" alt="" />' % html.escape(image, quote=True)) if image else ''
         description = item.body(clip=True) if clip and item.content else item.summary
+        if image_tag and image not in description:
+            description = image_tag + description
         if description:
             etree.SubElement(node, 'description').text = _cdata(description)
         if item.content:
-            etree.SubElement(node, _CONTENT + 'encoded').text = _cdata(item.content)
+            content = item.content
+            if image_tag and image not in content:
+                content = image_tag + content
+            etree.SubElement(node, _CONTENT + 'encoded').text = _cdata(content)
+        if image and not any(_safe_url(entry.get('url')) == image
+                             for entry in item.enclosures):
+            etree.SubElement(node, 'enclosure', url=image, type=_image_mime(image),
+                             length='0')
         if item.date:
             etree.SubElement(node, 'pubDate').text = format_datetime(item.date)
         if item.author:

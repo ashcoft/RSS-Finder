@@ -29,7 +29,7 @@ from .models import Feed, FeedField, Field
 from .settings import DOWNLOADER_PAGE_URL, FEED_PAGE_URL
 from .setup_tool import build_xpathes_for_items, get_selection_tag_ids
 from .urlutils import normalize_discovery_url as _normalize_discovery_url
-from .discovery import discover_for_setup
+from .discovery import discover_for_setup, hosted_fallback
 
 DOWNLOADER_BASE_URL = getattr(frontend_settings, 'DOWNLOADER_BASE_URL', 'http://127.0.0.1:1234')
 
@@ -180,9 +180,14 @@ def setup(request):
                       'feed_id': feed.id if feed else None,
                       'setup_initial': setup_initial,
                       'discovered_feeds': discovery['feeds'],
-                      'discovery_fallback': discovery['fallback'],
+                      'discovery_fallback': _hosted_fallback(request, discovery['fallback']),
                       'ai_suggestion': discovery['ai'],
                   })
+
+
+def _hosted_fallback(request, fallback):
+    """Rewrite the fallback to the reader URL (see discovery.hosted_fallback)."""
+    return hosted_fallback(fallback, request.build_absolute_uri('/'))
 
 
 def _validate_html(html):

@@ -24,6 +24,7 @@ from .jsonfeeds import Rules, parse_custom, rules_for_url
 from .model import Feed
 from .output import format_feed
 from .parse import absolutize, html_to_text, parse_feed, strip_links
+from ..itemimage import fill_item_images
 from .parse import safe_page_image
 from .readability import extract
 from .urls import (
@@ -293,6 +294,24 @@ def _fill_fulltext(feed, fetcher, options):
                 item.images.append(image)
 
 
+def _fill_cached_images(feed):
+    """Attach known page images and queue the rest (see ``pol.itemimage``).
+
+    Google News and other feed endpoints ship no image of their own; the item's
+    own page usually advertises one. Lookups never block, so a cold cache costs
+    the first poll nothing and the reader gets the image on a later one.
+    """
+    if not feed.items:
+        return feed
+    pairs = [{'link': item.link,
+              'image': item.images[0] if item.images else ''} for item in feed.items]
+    fill_item_images(pairs)
+    for item, pair in zip(feed.items, pairs):
+        if pair['image'] and not item.images:
+            item.images.append(pair['image'])
+    return feed
+
+
 def _resolve_links(feed, fetcher, options):
     for item in _items_to_process(feed, options):
         if not item.link or not is_http_url(item.link):
@@ -346,6 +365,8 @@ def process(url, options=None, fetcher=None):
         _resolve_links(feed, fetcher, options)
     if options.fulltext and not options.proxy:
         _fill_fulltext(feed, fetcher, options)
+    else:
+        _fill_cached_images(feed)
     _apply_item_actions(feed, options)
 
     text, content_type = format_feed(
