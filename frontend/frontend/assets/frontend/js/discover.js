@@ -502,6 +502,22 @@
             }
         });
 
+        // The token stays empty until the widget finishes, so it cannot tell an
+        // idle widget from one that is already solving; track that separately.
+        var capSolving = false;
+        var capWidget = document.querySelector('cap-widget');
+        if (capWidget) {
+            capWidget.addEventListener('progress', function () {
+                capSolving = true;
+            });
+            capWidget.addEventListener('solve', function () {
+                capSolving = false;
+            });
+            capWidget.addEventListener('error', function () {
+                capSolving = false;
+            });
+        }
+
         // Cap issues a challenge when the page loads and drops it after fifteen
         // minutes, so the first click on a tab that sat idle fails with an
         // expired challenge and leaves the widget in its error state. Ask for
@@ -527,8 +543,8 @@
             capRecoveries += 1;
             lastCapRecovery = Date.now();
             window.setTimeout(function () {
-                // The user may have solved it, or be mid-verification, by now.
-                if (!captchaValue()) {
+                // Solved, or a manual retry is already running: leave it alone.
+                if (!captchaValue() && !capSolving) {
                     resetCaptcha();
                 }
             }, 400);
