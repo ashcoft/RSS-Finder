@@ -64,6 +64,7 @@ class Options:
     item_author: str | None = None
     item_image: str | None = None
     fill_images: bool = False
+    queue_images: bool = True
     mode: str | None = None
     rules: object = None
     max_items: int = 20
@@ -294,7 +295,7 @@ def _fill_fulltext(feed, fetcher, options):
                 item.images.append(image)
 
 
-def fill_cached_images(feed, options, queue=True):
+def fill_cached_images(feed, options):
     """Attach known page images and queue the rest (see ``pol.itemimage``).
 
     Google News and other feed endpoints ship no image of their own; the item's
@@ -302,8 +303,8 @@ def fill_cached_images(feed, options, queue=True):
     the first poll nothing and the reader gets the image on a later one.
 
     Callers opt in with ``options.fill_images``: a one-shot CLI run gains nothing
-    from the queue. ``queue=False`` attaches only what is already cached, and an
-    offline read never queues either.
+    from the queue. ``options.queue_images`` (and an offline read) attaches only
+    what is already cached.
     """
     if not feed.items or not options.fill_images:
         return feed
@@ -315,7 +316,7 @@ def fill_cached_images(feed, options, queue=True):
     items = _items_to_process(feed, options)
     pairs = [{'link': item.link,
               'image': item.images[0] if item.images else ''} for item in items]
-    fill_item_images(pairs, allow_queue=queue and not options.cache_only)
+    fill_item_images(pairs, allow_queue=options.queue_images and not options.cache_only)
     for item, pair in zip(items, pairs):
         if pair['image'] and not item.images:
             item.images.append(pair['image'])

@@ -11,6 +11,7 @@ from email.utils import format_datetime
 from urllib.parse import urlsplit
 
 from lxml import etree
+from lxml import html as lxml_html
 
 from .parse import html_to_text, sanitize_html
 
@@ -71,14 +72,26 @@ def _image_mime(url):
     return _IMAGE_MIME.get(extension, 'image/jpeg')
 
 
-_IMG_SRC = re.compile(r'<img\b[^>]*?\ssrc\s*=\s*["\']([^"\']+)["\']', re.IGNORECASE)
-
-
 def _shows_image(body, image):
-    """Whether ``body`` already paints ``image`` (not just mentions it)."""
+    """Whether ``body`` already paints ``image`` (not just mentions it).
+
+    Parsed rather than matched: an attribute regex trips over unquoted values
+    and over text inside another attribute, and this decides whether to add a
+    cover.
+    """
     if not body or not image:
         return False
-    return any(html.unescape(src) == image for src in _IMG_SRC.findall(body))
+    try:
+        fragments = lxml_html.fragments_fromstring(body)
+    except (etree.ParserError, ValueError):
+        return False
+    for fragment in fragments:
+        if isinstance(fragment, str):
+            continue
+        for node in fragment.iter('img'):
+            if html.unescape(node.get('src') or '') == image:
+                return True
+    return False
 
 
 _FORMULA_PREFIXES = ('=', '+', '-', '@', '\t', '\r')

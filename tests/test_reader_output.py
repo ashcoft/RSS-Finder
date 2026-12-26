@@ -235,3 +235,24 @@ def test_rss_reads_src_past_a_data_src_attribute():
     )
     rss = to_rss(feed)
     assert rss.count('https://cdn.example/a.jpg') == 2   # body + one enclosure
+
+
+def test_rss_ignores_a_src_mentioned_inside_alt_text():
+    feed = Feed(
+        title='Blog', link='https://example.com/', url='https://example.com/feed',
+        items=[Item(title='Post', link='https://example.com/p', id='p',
+                    summary='<img alt=\'see src="https://cdn.example/a.jpg"\' '
+                            'src="https://cdn.example/other.jpg">Text',
+                    images=['https://cdn.example/a.jpg'])],
+    )
+    assert '<img src="https://cdn.example/a.jpg"' in to_rss(feed)
+
+
+def test_rss_reads_an_unquoted_src():
+    feed = Feed(
+        title='Blog', link='https://example.com/', url='https://example.com/feed',
+        items=[Item(title='Post', link='https://example.com/p', id='p',
+                    summary='<img src=https://cdn.example/a.jpg>Text',
+                    images=['https://cdn.example/a.jpg'])],
+    )
+    assert to_rss(feed).count('https://cdn.example/a.jpg') == 2

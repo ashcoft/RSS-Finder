@@ -23,7 +23,7 @@ from .cache import HttpCache, make_cache
 from .errors import FetchError, InvalidURLError, ParseError
 from .http import DEFAULT_MAX_SIZE, DEFAULT_TIMEOUT, DEFAULT_USER_AGENT, Fetcher
 from .parse import html_to_text, page_image, sanitize_html
-from .pipeline import Options, discover, fill_cached_images, process
+from .pipeline import Options, discover, process
 from .urls import is_http_url
 
 _PATHS = frozenset({
@@ -80,8 +80,13 @@ class ReaderEndpoints:
         # The image lookups run on their own worker; give them the same SSRF
         # policy as the fetcher this endpoint hands out.
         from ..itemimage import configure as configure_item_images
-        configure_item_images(allow_private if allow_private is not None
-                              else (not block_private_hosts))
+        if allow_private is not None:
+            image_policy = allow_private
+        elif block_private_hosts is not None:
+            image_policy = not block_private_hosts
+        else:
+            image_policy = None          # let Fetcher read POL_READER_ALLOW_PRIVATE
+        configure_item_images(image_policy)
 
     def handles(self, path):
         return path in _PATHS
@@ -243,16 +248,15 @@ class ReaderEndpoints:
             return self._error(request, 400, 'URL is required', json_body=True)
         options = self._options(request)
         options.fulltext = False
-        options.fill_images = False      # attached from the cache below instead
+        # Covers already learnt by /read are free; the rest are fetched below.
+        options.fill_images = True
+        options.queue_images = False
         options.proxy = True
         options.format = 'json'
         fetcher = self._fetcher(options)
 
         def work():
             feed = process(url, options=options, fetcher=fetcher).feed
-            # Covers already learnt by /read are free; only the rest cost a fetch.
-            options.fill_images = True
-            fill_cached_images(feed, options, queue=False)
             self._enrich_images(feed, options)
             return feed
 
