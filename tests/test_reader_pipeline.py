@@ -241,3 +241,33 @@ def test_fix_items_unwraps_and_decodes_links():
     _fix_items(feed, Options())
     assert feed.items[0].link == 'https://example.com/a'
     assert feed.items[1].link == 'https://example.com/b'
+
+
+def test_process_attaches_a_cached_item_image_without_fetching(monkeypatch, http_server):
+    """A feed with no image of its own gets the one pol.itemimage already knows."""
+    template = (
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<rss version="2.0"><channel><title>Bare</title><link>{base}/</link>'
+        '<description>No images here</description>'
+        '<item><title>Bare post</title><link>{base}/article</link>'
+        '<description>Text only</description></item></channel></rss>')
+    http_server.routes['/bare.xml'] = (
+        200, {'Content-Type': 'application/rss+xml'},
+        template.format(base=http_server.base_url))
+    seen = []
+
+    def fake_fill(items, allow_queue=True):
+        for item in items:
+            seen.append(item['link'])
+            if item['link'].endswith('/article'):
+                item['image'] = 'https://cdn.example/cover.jpg'
+        return items
+
+    monkeypatch.setattr('pol.itemimage.fill_item_images', fake_fill)
+
+    result = process(http_server.base_url + '/bare.xml',
+                     options=Options(fulltext=False, fill_images=True))
+
+    assert seen, 'the pipeline asked for item images'
+    assert result.feed.items[0].images == ['https://cdn.example/cover.jpg']
+    assert '<img src="https://cdn.example/cover.jpg" alt="" />' in result.text
